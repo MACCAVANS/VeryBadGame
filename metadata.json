@@ -1,0 +1,6 @@
+{
+  "name": "BAD GAME",
+  "description": "A self-contained HTML5 grappling arcade game inspired by Dani's Bad Game. Swing, smash blocks, dodge lava, and buy upgrades.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
