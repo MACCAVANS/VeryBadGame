@@ -1417,7 +1417,7 @@
   let moneyFlash = 0;
   let sizzleTimer = 0;
 
-  let cam = { x: 0, y: 0 };
+  let cam = { x: 0, y: 0, zoom: 1 };
   let lavaY = 260;
   let startY = 0;
   let runActive = false; // Freezes lava until player's first grapple!
@@ -1441,18 +1441,19 @@
   let bgSquares = [];
   let lavaBubbles = [];
 
-  // Grapple state
+  // Grapple state (Unity SpringJoint2D-style elastic pull)
   let rope = {
     active: false,
     blockId: -1,
     x: 0,
     y: 0,
-    restLen: 120,
-    latchTime: 0
+    latchTime: 0,
+    twang: 0
   };
   let aimTarget = null;
   let bulletCooldown = 0.5;
   let demoSwitchTimer = 0;
+  let lastGrappleAt = -10;
 
   // Launch pad beneath start
   let launchPad = null;
@@ -1476,6 +1477,7 @@
       maxHp: isDemo ? 99 : getMaxHp(),
       invuln: 0,
       impactStretch: 0,
+      tilt: 0,
       faceMood: 'happy', // 'happy' | 'grapple' | 'hurt' | 'panic'
       moodTimer: 0,
       blinkTimer: 2.2,
@@ -1550,10 +1552,11 @@
   }
 
   function ensureChunksAround(isDemo = false) {
-    const minX = Math.floor((cam.x - viewW * 0.95) / CHUNK_SIZE);
-    const maxX = Math.floor((cam.x + viewW * 1.15) / CHUNK_SIZE);
-    const minY = Math.floor((cam.y - viewH * 1.15) / CHUNK_SIZE);
-    const maxY = Math.floor(Math.min(lavaY + 120, startY + 80) / CHUNK_SIZE);
+    const invZoom = 1 / Math.max(0.7, cam.zoom || 1);
+    const minX = Math.floor((cam.x - viewW * 0.98 * invZoom) / CHUNK_SIZE);
+    const maxX = Math.floor((cam.x + viewW * 1.18 * invZoom) / CHUNK_SIZE);
+    const minY = Math.floor((cam.y - viewH * 1.2 * invZoom) / CHUNK_SIZE);
+    const maxY = Math.floor(Math.min(lavaY + 140, startY + 80) / CHUNK_SIZE);
 
     for (let cy = minY; cy <= maxY; cy++) {
       for (let cx = minX; cx <= maxX; cx++) {
@@ -1630,6 +1633,7 @@
     startY = 0;
     cam.x = 0;
     cam.y = -110;
+    cam.zoom = 1;
     lavaY = isDemo ? 260 : 250;
     runActive = isDemo;
     peakAltitude = 0;
@@ -1645,8 +1649,11 @@
     sizzleTimer = 0;
     bulletCooldown = 0.65;
     demoSwitchTimer = 0;
+    lastGrappleAt = -10;
     rope.active = false;
     rope.blockId = -1;
+    rope.latchTime = 0;
+    rope.twang = 0;
     aimTarget = null;
     pointerDown = false;
     spaceDown = false;
@@ -1678,15 +1685,17 @@
   // 7. GRAPPLE & COMBAT HELPERS
   // =========================================================================
   function getPointerWorld() {
+    const invZoom = 1 / Math.max(0.7, cam.zoom || 1);
     return {
-      x: cam.x + (pointerScreenX - viewW * 0.5),
-      y: cam.y + (pointerScreenY - viewH * 0.5)
+      x: cam.x + (pointerScreenX - viewW * 0.5) * invZoom,
+      y: cam.y + (pointerScreenY - viewH * 0.5) * invZoom
     };
   }
 
   function findBestTarget(useCursor, isDemo = false) {
     const range = isDemo ? 430 : getMaxRopeRange();
     const ptr = useCursor && hasPointer ? getPointerWorld() : null;
+    const travelSign = Math.abs(player.vx) > 95 ? Math.sign(player.vx) : 0;
     let best = null;
     let bestScore = Infinity;
 
@@ -1696,29 +1705,34 @@
       if (b.y > lavaY - 12) continue;
 
       const dPlayer = Math.hypot(b.x - player.x, b.y - player.y);
-      if (dPlayer > range || dPlayer < player.size * 0.55) continue;
+      if (dPlayer > range || dPlayer < player.size * 0.5) continue;
 
       const isHazard = b.type === 'red' && !save.upgrades.thicc;
       if (isDemo && isHazard) continue;
 
+      const isAbove = b.y < player.y + 20;
+      const isAhead = travelSign !== 0 && Math.sign(b.x - player.x) === travelSign;
       let scoreVal = dPlayer;
 
       if (ptr) {
         const dPtr = Math.hypot(b.x - ptr.x, b.y - ptr.y);
-        // Deliberate direct aim on a block always wins
-        if (dPtr < b.size * 1.05 && (!isHazard || dPtr < b.size * 0.65)) {
-          scoreVal = dPtr - 1200;
+        // Deliberate direct tap/click on a cube always locks immediately
+        if (dPtr < b.size * 1.15 && (!isHazard || dPtr < b.size * 0.65)) {
+          scoreVal = dPtr - 1500;
         } else {
-          scoreVal = dPtr * 0.72 + dPlayer * 0.34;
-          // Strongly prefer safe blocks above the player when clicking open space
-          if (b.y > player.y + 45) scoreVal += 200;
+          // Prioritize closest valid cube to cursor/finger, favoring upward & ahead anchors
+          scoreVal = dPtr * 0.78 + dPlayer * 0.24;
+          if (isAbove) scoreVal -= 65;
+          else if (b.y > player.y + 65) scoreVal += 240;
+          if (isAhead) scoreVal -= 42;
           if (isHazard) scoreVal += 5000;
         }
       } else {
-        // Keyboard / Space / Demo: prioritize blocks above & slightly ahead
-        if (b.y > player.y + 20) scoreVal += 320;
+        // Space / Demo: strongly prioritize cubes above & slightly ahead of player
+        if (isAbove) scoreVal -= 85;
+        else scoreVal += 360;
+        if (isAhead && !isDemo) scoreVal -= 55;
         if (isDemo) {
-          // Demo swings gracefully upward and slightly weaving left/right
           if (b.y > player.y - 30) scoreVal += 500;
           scoreVal += Math.abs(b.x - (player.x + Math.sin(timeElapsed * 0.55) * 160)) * 0.35;
         }
@@ -1737,22 +1751,51 @@
     const target = findBestTarget(useCursor, isDemo);
     if (!target) return false;
 
+    const nowSec = timeElapsed;
+    const sinceLast = nowSec - lastGrappleAt;
+    lastGrappleAt = nowSec;
+
     rope.active = true;
     rope.blockId = target.id;
     rope.x = target.x;
     rope.y = target.y;
-    const dist = Math.hypot(target.x - player.x, target.y - player.y);
-    rope.restLen = Math.max(40, dist * 0.94);
     rope.latchTime = 0;
+    rope.twang = 1;
 
-    // Slight energetic yank on latch so rapid-clicking feels razor sharp!
-    const nx = (target.x - player.x) / Math.max(1, dist);
-    const ny = (target.y - player.y) / Math.max(1, dist);
-    player.vx += nx * 125;
-    player.vy += ny * 145 - (ny < 0.2 ? 55 : 0);
-    player.impactStretch = 0.22;
+    const dx = target.x - player.x;
+    const dy = target.y - player.y;
+    const dist = Math.max(1, Math.hypot(dx, dy));
+    const nx = dx / dist;
+    const ny = dy / dist;
+
+    // Instant rapid-click hover & directional snap impulse!
+    // Allows rapid clicking to pulse upward & toward target to stay airborne and weave between red cubes.
+    const isRapid = sinceLast < 0.36;
+    const targetPulse = isRapid ? 215 : 265;
+    player.vx += nx * targetPulse;
+    player.vy += ny * targetPulse;
+
+    if (player.vy > 110) {
+      // Arrest downward fall crisply on tap so players can always save themselves mid-air
+      player.vy = Math.min(player.vy * 0.48 - 175, -90);
+    } else {
+      // Subtle upward hover lift pulse (slightly softer on ultra-fast spam)
+      player.vy -= isRapid ? 95 : 135;
+    }
+
+    // Gentle tangential trim on rapid-click so weaving between red cubes feels surgical
+    if (isRapid && !isDemo) {
+      const tx = -ny;
+      const ty = nx;
+      const tangVel = player.vx * tx + player.vy * ty;
+      player.vx -= tx * tangVel * 0.16;
+      player.vy -= ty * tangVel * 0.16;
+    }
+
+    clampPlayerSpeed();
+    player.impactStretch = 0.24;
     player.faceMood = 'grapple';
-    player.moodTimer = 0.25;
+    player.moodTimer = 0.26;
 
     if (!isDemo && !runActive) {
       runActive = true;
@@ -1763,9 +1806,9 @@
 
     if (!isDemo) {
       AudioFX.grapple(save.upgrades.laserRope);
-      addShake(save.upgrades.laserRope ? 5 : 3);
+      addShake(save.upgrades.laserRope ? 5 : 3.2);
     }
-    spawnSparkParticles(target.x, target.y, save.upgrades.laserRope ? '#67e8f9' : '#e2e8f0', 7);
+    spawnSparkParticles(target.x, target.y, save.upgrades.laserRope ? '#67e8f9' : '#e2e8f0', 8);
     return true;
   }
 
@@ -1773,21 +1816,27 @@
     if (!rope.active) return;
     rope.active = false;
     rope.blockId = -1;
+    rope.twang = 0;
 
     if (!gentle) {
+      // Preserve 100% of momentum + crisp slingshot release boost!
       const speed = Math.hypot(player.vx, player.vy);
-      if (speed > 260 && player.vy < 180) {
-        const boost = Math.min(1.06, 1.0 + speed * 0.00008);
-        player.vx *= boost;
-        player.vy *= boost;
+      if (speed > 140) {
+        const slingBoost = Math.min(1.11, 1.055 + speed * 0.000045);
+        player.vx *= slingBoost;
+        player.vy *= slingBoost;
+        if (player.vy < 140) {
+          player.vy -= 48; // Subtle upward slingshot lift on clean release
+        }
         clampPlayerSpeed();
+        player.impactStretch = Math.max(player.impactStretch, 0.16);
       }
       if (!isDemo) AudioFX.release();
     }
   }
 
   function clampPlayerSpeed() {
-    const maxSpeed = 1480;
+    const maxSpeed = 1620;
     const sp = Math.hypot(player.vx, player.vy);
     if (sp > maxSpeed) {
       const s = maxSpeed / sp;
@@ -2101,10 +2150,14 @@
       }
     }
 
-    // Active rope anchor tracking & physics
-    const gravity = isDemo ? 1050 : 1120;
+    // Active SpringJoint2D-style elastic reel physics (no stiff pendulum!)
+    const gravity = isDemo ? 1040 : 1140;
     const subSteps = 2;
     const subDt = dt / subSteps;
+
+    if (rope.twang > 0) {
+      rope.twang = Math.max(0, rope.twang - dt * 6.5);
+    }
 
     for (let s = 0; s < subSteps; s++) {
       player.vy += gravity * subDt;
@@ -2125,30 +2178,31 @@
           if (dist > 4) {
             const nx = dx / dist;
             const ny = dy / dist;
+            const tx = -ny;
+            const ty = nx;
 
-            // Winch spring pull toward anchor
-            const pullStrength = (isDemo ? 1750 : 1850 + save.upgrades.rope * 155);
-            player.vx += nx * pullStrength * subDt;
-            player.vy += ny * pullStrength * subDt;
+            // Elastic SpringJoint2D acceleration toward anchor + distance scaling
+            const baseSpring = isDemo ? 1480 : 1580 + save.upgrades.rope * 160;
+            const springK = isDemo ? 8.8 : 9.6 + save.upgrades.rope * 0.85;
+            const springAccel = baseSpring + dist * springK;
+            player.vx += nx * springAccel * subDt;
+            player.vy += ny * springAccel * subDt;
 
-            // Mild upward anti-gravity assist while holding rope so swinging feels heroic
-            player.vy -= 285 * subDt;
+            // Strong upward lift bias while reeling so player zips up instead of hanging limp
+            const liftBias = ny < 0.35 ? 490 : 310;
+            player.vy -= liftBias * subDt;
 
-            // Reel in rope smoothly
-            const reelSpeed = 270 + save.upgrades.rope * 26;
-            rope.restLen = Math.max(24, rope.restLen - reelSpeed * subDt);
+            // Crisp velocity damping while reeling: kills wild orbiting around the anchor
+            const tangVel = player.vx * tx + player.vy * ty;
+            const radVel = player.vx * nx + player.vy * ny;
+            const tangDamp = Math.exp(-subDt * 4.4);
+            const newTangVel = tangVel * tangDamp;
+            // Light radial overshoot damping only when very close to anchor
+            const radDamp = dist < 110 && radVel > 280 ? Math.exp(-subDt * 1.4) : 1;
+            const newRadVel = radVel * radDamp;
 
-            // Pendulum constraint: redirect outward radial speed into crisp swing arc
-            if (dist > rope.restLen) {
-              const vDotN = player.vx * nx + player.vy * ny;
-              if (vDotN < 0) {
-                player.vx -= vDotN * nx * 0.85;
-                player.vy -= vDotN * ny * 0.85;
-              }
-              const stretch = dist - rope.restLen;
-              player.vx += nx * stretch * 12 * subDt;
-              player.vy += ny * stretch * 12 * subDt;
-            }
+            player.vx = nx * newRadVel + tx * newTangVel;
+            player.vy = ny * newRadVel + ty * newTangVel;
           }
 
           // Laser Rope slices any other block touching the rope segment!
@@ -2165,10 +2219,10 @@
         }
       }
 
-      // Gentle air drag
-      const drag = rope.active ? 0.9975 : 0.999;
-      player.vx *= drag;
-      player.vy *= drag;
+      // Crisp free-air momentum preservation (very slight drag)
+      const airDrag = Math.exp(-subDt * (rope.active ? 0.35 : 0.14));
+      player.vx *= airDrag;
+      player.vy *= airDrag;
       clampPlayerSpeed();
 
       player.x += player.vx * subDt;
@@ -2233,21 +2287,25 @@
               }
             }
           } else if (b.type === 'red' && save.upgrades.thicc) {
-            // THICC smashes right through Red Cubes!
-            player.vx *= 0.96;
-            player.vy *= 0.96;
-            player.impactStretch = 0.25;
+            // THICC plows right through Red Cubes keeping fast forward/upward momentum!
+            player.vx *= 0.88;
+            player.vy *= 0.88;
+            if (player.vy > -220) player.vy = Math.min(player.vy - 185, -240);
+            else player.vy -= 105;
+            clampPlayerSpeed();
+            player.impactStretch = 0.28;
             destroyBlock(b, 'thicc', isDemo);
-          } else if (speed >= 115 || (rope.active && rope.blockId === b.id)) {
-            // Smash safe/special cubes and carry momentum onward!
-            if (rope.active && rope.blockId === b.id) {
-              // Extra crisp pop forward & up after smashing grapple anchor
-              if (player.vy > -180) player.vy = Math.min(player.vy - 170, -180);
+          } else if (speed >= 70 || (rope.active && rope.blockId === b.id)) {
+            // Smash-through momentum: preserve 85% of velocity + crisp upward pop/bounce!
+            player.vx *= 0.85;
+            player.vy *= 0.85;
+            if (player.vy > -220) {
+              player.vy = Math.min(player.vy - 190, -255);
             } else {
-              player.vx *= 0.94;
-              player.vy *= 0.94;
+              player.vy -= 125;
             }
-            player.impactStretch = 0.2;
+            clampPlayerSpeed();
+            player.impactStretch = 0.25;
             destroyBlock(b, 'smash', isDemo);
           } else {
             // Gentle bounce when barely drifting
@@ -2345,12 +2403,24 @@
       player.moodTimer = 0.15;
     }
 
-    // Smooth camera follow with subtle velocity lookahead
-    const targetCamX = player.x + player.vx * 0.14;
-    const targetCamY = Math.min(player.y - viewH * 0.1 + player.vy * 0.08, lavaY - viewH * 0.34);
-    const camLerp = 1 - Math.exp(-dt * 6.5);
+    // Snappy camera velocity lead (looks higher when rising fast) + subtle speed zoom-out
+    const spd = Math.hypot(player.vx, player.vy);
+    const leadX = Math.max(-230, Math.min(230, player.vx * 0.24));
+    const riseBias = player.vy < -180 ? Math.min(130, (-player.vy - 180) * 0.14) : 0;
+    const leadY = Math.max(-200, Math.min(135, player.vy * 0.15)) - riseBias;
+    const targetCamX = player.x + leadX;
+    const targetCamY = Math.min(player.y - viewH * 0.08 + leadY, lavaY - viewH * 0.34);
+    const camLerp = 1 - Math.exp(-dt * 7.8);
     cam.x += (targetCamX - cam.x) * camLerp;
     cam.y += (targetCamY - cam.y) * camLerp;
+
+    const targetZoom = Math.max(0.78, Math.min(1.0, 1.0 - Math.max(0, spd - 360) * 0.00024));
+    cam.zoom += (targetZoom - cam.zoom) * (1 - Math.exp(-dt * 3.8));
+
+    // Smooth rotational tilt leaning into movement direction
+    const grappleLean = rope.active ? (rope.x - player.x) * 0.00045 : 0;
+    const targetTilt = Math.max(-0.56, Math.min(0.56, player.vx * 0.00068 + grappleLean));
+    player.tilt += (targetTilt - player.tilt) * (1 - Math.exp(-dt * 12));
 
     // Look vector for derpy eyes
     const lookTargetX = rope.active ? rope.x - player.x : player.vx;
@@ -2360,14 +2430,14 @@
     player.lookY += ((lookTargetY / lMag) * 3.2 - player.lookY) * Math.min(1, dt * 14);
 
     // Motion afterimage trail when flying fast
-    const spd = Math.hypot(player.vx, player.vy);
-    if (spd > 320 || rope.active) {
+    if (spd > 310 || rope.active) {
       trail.push({
         x: player.x,
         y: player.y,
         size: player.size,
         vx: player.vx,
         vy: player.vy,
+        tilt: player.tilt,
         alpha: Math.min(0.42, (spd - 220) / 1400 + 0.12)
       });
       if (trail.length > 10) trail.shift();
@@ -2451,7 +2521,9 @@
     c.fillRect(0, 0, w, h);
 
     // Subtle heat glow from lava rising across screen
-    const lavaScreenY = (lavaY - cam.y) + h * 0.5;
+    const zoom = Math.max(0.7, cam.zoom || 1);
+    const invZoom = 1 / zoom;
+    const lavaScreenY = (lavaY - cam.y) * zoom + h * 0.5;
     if (lavaScreenY < h + 260) {
       const glowTop = Math.max(0, lavaScreenY - 260);
       const lavaGlow = c.createLinearGradient(0, glowTop, 0, lavaScreenY + 20);
@@ -2480,10 +2552,10 @@
       c.restore();
     }
 
-    // Subtle world grid for speed feel
-    const grid = 128;
-    const ox = -((cam.x - w * 0.5) % grid + grid) % grid;
-    const oy = -((cam.y - h * 0.5) % grid + grid) % grid;
+    // Subtle world grid for speed feel (scaled with camera zoom)
+    const grid = 128 * zoom;
+    const ox = -((cam.x * zoom - w * 0.5) % grid + grid) % grid;
+    const oy = -((cam.y * zoom - h * 0.5) % grid + grid) % grid;
     c.strokeStyle = 'rgba(255, 255, 255, 0.025)';
     c.lineWidth = 1;
     c.beginPath();
@@ -2497,11 +2569,13 @@
     }
     c.stroke();
 
-    // Camera transform with screen shake
+    // Camera transform with subtle high-speed zoom-out and screen shake
     const shX = (Math.random() - 0.5) * 2 * shakeMag;
     const shY = (Math.random() - 0.5) * 2 * shakeMag;
     c.save();
-    c.translate(w * 0.5 - cam.x + shX, h * 0.5 - cam.y + shY);
+    c.translate(w * 0.5 + shX, h * 0.5 + shY);
+    c.scale(zoom, zoom);
+    c.translate(-cam.x, -cam.y);
 
     // Optional grapple range ring (very subtle) when playing before first grapple or holding hover
     if (gameState === STATE.PLAYING && aimTarget) {
@@ -2563,8 +2637,8 @@
     for (let i = 0; i < blocks.length; i++) {
       const b = blocks[i];
       if (b.dead) continue;
-      // Simple frustum cull
-      if (Math.abs(b.x - cam.x) > w * 0.65 + 60 || Math.abs(b.y - cam.y) > h * 0.65 + 60) continue;
+      // Zoom-aware frustum cull
+      if (Math.abs(b.x - cam.x) > w * 0.65 * invZoom + 80 || Math.abs(b.y - cam.y) > h * 0.65 * invZoom + 80) continue;
       drawBlock(c, b);
     }
 
@@ -2600,19 +2674,30 @@
         c.fillStyle = '#e0f2fe';
         c.fillRect(rope.x - 8, rope.y - 8, 16, 16);
       } else {
-        // Crisp taut rope with slight outline for pop
+        // Crisp elastic rope with subtle spring twang right on latch
+        const rx = rope.x - player.x;
+        const ry = rope.y - player.y;
+        const rLen = Math.max(1, Math.hypot(rx, ry));
+        const pnx = -ry / rLen;
+        const pny = rx / rLen;
+        const twangAmp = rope.twang * Math.sin(timeElapsed * 55) * 9;
+        const mx = (player.x + rope.x) * 0.5 + pnx * twangAmp;
+        const my = (player.y + rope.y) * 0.5 + pny * twangAmp;
+
         c.strokeStyle = '#090b10';
         c.lineWidth = 7;
         c.beginPath();
         c.moveTo(player.x, player.y);
-        c.lineTo(rope.x, rope.y);
+        if (rope.twang > 0.05) c.quadraticCurveTo(mx, my, rope.x, rope.y);
+        else c.lineTo(rope.x, rope.y);
         c.stroke();
 
         c.strokeStyle = '#e2e8f0';
         c.lineWidth = 3.5;
         c.beginPath();
         c.moveTo(player.x, player.y);
-        c.lineTo(rope.x, rope.y);
+        if (rope.twang > 0.05) c.quadraticCurveTo(mx, my, rope.x, rope.y);
+        else c.lineTo(rope.x, rope.y);
         c.stroke();
 
         // Anchor claw square
@@ -2627,7 +2712,7 @@
     // Player Velocity Trail
     for (let i = 0; i < trail.length; i++) {
       const tr = trail[i];
-      drawMorphedBox(c, tr.x, tr.y, tr.size * 0.92, tr.vx, tr.vy, 0, `rgba(46, 139, 255, ${tr.alpha})`);
+      drawMorphedBox(c, tr.x, tr.y, tr.size * 0.92, tr.vx, tr.vy, 0, `rgba(46, 139, 255, ${tr.alpha})`, tr.tilt || 0);
     }
 
     // Player Square (blue with derpy smiley face!)
@@ -2777,7 +2862,7 @@
     c.restore();
   }
 
-  function drawMorphedBox(c, x, y, size, vx, vy, extraStretch, fillStyle) {
+  function drawMorphedBox(c, x, y, size, vx, vy, extraStretch, fillStyle, tilt = 0) {
     const speed = Math.hypot(vx, vy);
     const stretch = Math.min(0.62, speed * 0.00052) + extraStretch;
     const scaleX = 1 + stretch;
@@ -2791,6 +2876,7 @@
       c.scale(scaleX, scaleY);
       c.rotate(-angle);
     }
+    if (tilt) c.rotate(tilt);
     const hs = size * 0.5;
     c.fillStyle = fillStyle;
     c.fillRect(-hs, -hs, size, size);
@@ -2809,12 +2895,13 @@
     c.save();
     c.translate(player.x, player.y);
 
-    // Subtle velocity morph along velocity vector
+    // Velocity squash-and-stretch + smooth rotational tilt into movement direction
     if (speed > 45) {
       c.rotate(angle);
       c.scale(scaleX, scaleY);
       c.rotate(-angle);
     }
+    c.rotate(player.tilt);
 
     // Drop shadow
     c.fillStyle = 'rgba(0, 0, 0, 0.48)';
@@ -2905,9 +2992,10 @@
   }
 
   function drawLava(c, w, h) {
-    const left = cam.x - w * 0.65;
-    const right = cam.x + w * 0.65;
-    const bottom = cam.y + h * 0.65 + 320;
+    const invZoom = 1 / Math.max(0.7, cam.zoom || 1);
+    const left = cam.x - w * 0.65 * invZoom;
+    const right = cam.x + w * 0.65 * invZoom;
+    const bottom = cam.y + h * 0.65 * invZoom + 360;
     if (lavaY > bottom) return;
 
     // Bubbling top crust path
@@ -2947,7 +3035,7 @@
     // Square molten bubbles bobbing on surface
     for (let i = 0; i < lavaBubbles.length; i++) {
       const lb = lavaBubbles[i];
-      const span = w * 1.25;
+      const span = w * 1.25 * invZoom;
       const bx = cam.x - span * 0.5 + (((lb.offset + timeElapsed * 18) % span) + span) % span;
       const lift = Math.max(0, Math.sin(timeElapsed * lb.speed * 3 + lb.phase));
       const bs = lb.size * (0.4 + lift * 0.7);
