@@ -6,24 +6,21 @@
 <title>BAD GAME</title>
 <style>
   :root {
-    --bg: #0e1017;
-    --panel: #151923;
-    --panel-alt: #1b2130;
-    --border: #2a3347;
-    --text: #f3f6fc;
-    --muted: #9aa6be;
-    --blue: #2e8bff;
-    --blue-dark: #1453b8;
-    --purple: #8b5cf6;
-    --purple-dark: #5b21b6;
+    --bg: #1c1b1a;
+    --bg-dark: #11100f;
+    --panel: rgba(0, 0, 0, 0.8);
+    --text: #ffffff;
+    --dim: #706e6b;
+    --blue-label: #4ca3ff;
+    --player-blue: #2e8bff;
+    --purple: #d946ef;
     --red: #ef4444;
-    --red-dark: #991b1b;
-    --green: #22c55e;
-    --green-dark: #15803d;
-    --gold: #facc15;
-    --gold-dark: #a16207;
+    --green: #6ee322;
+    --green-boi: #22c55e;
+    --gold: #f4d03f;
     --cyan: #22d3ee;
-    --lava: #ff5500;
+    --lava: #f1612e;
+    --pink: #ff4fd8;
   }
 
   * {
@@ -41,7 +38,7 @@
     overflow: hidden;
     background: var(--bg);
     color: var(--text);
-    font-family: "Trebuchet MS", "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+    font-family: "Arial Black", "Impact", "Segoe UI", system-ui, -apple-system, sans-serif;
     touch-action: none;
   }
 
@@ -59,6 +56,51 @@
     image-rendering: crisp-edges;
   }
 
+  /* Generic Plain-Text Dani-Style Button */
+  .txt-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #fff;
+    font-family: inherit;
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
+    cursor: pointer;
+    padding: 6px 12px;
+    line-height: 1;
+    white-space: nowrap;
+    transition: transform 80ms ease, color 90ms ease, opacity 90ms ease;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.7);
+  }
+
+  .txt-btn:hover:not(:disabled) {
+    transform: scale(1.06);
+  }
+
+  .txt-btn:active:not(:disabled) {
+    transform: scale(0.95);
+  }
+
+  .txt-btn:focus-visible {
+    outline: 2px solid #fff;
+    outline-offset: 3px;
+  }
+
+  .txt-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+  }
+
+  .txt-btn.dim {
+    color: var(--dim);
+  }
+
+  .txt-btn.dim:hover:not(:disabled) {
+    color: #c8c6c2;
+  }
+
   /* Screen Overlays */
   .overlay {
     position: fixed;
@@ -69,192 +111,639 @@
     justify-content: center;
     padding: 20px;
     z-index: 20;
-    transition: opacity 160ms ease;
   }
 
   .overlay.hidden {
     display: none;
   }
 
-  .scrim-soft {
-    background: radial-gradient(circle at 50% 42%, rgba(14, 16, 23, 0.28) 0%, rgba(14, 16, 23, 0.72) 100%);
+  .overlay-menu-bg {
+    background: rgba(24, 23, 22, 0.86);
   }
 
-  .scrim-heavy {
-    background: rgba(10, 12, 18, 0.8);
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
+  .overlay-title-bg {
+    background: rgba(24, 23, 22, 0.48);
   }
 
-  /* Title Screen */
-  .title-wrap {
+  .overlay-dead-bg {
+    background: rgba(0, 0, 0, 0.12);
+    padding: 0;
+  }
+
+  /* Corner Nav Row inside Menus */
+  .corner-back {
+    position: fixed;
+    top: 22px;
+    left: 26px;
+    font-size: clamp(1.1rem, 2.6vw, 1.55rem);
+    z-index: 25;
+  }
+
+  .corner-money {
+    position: fixed;
+    top: 22px;
+    right: 30px;
+    font-size: clamp(1.15rem, 2.8vw, 1.65rem);
+    font-weight: 900;
+    font-style: italic;
+    color: var(--gold);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 0 rgba(0, 0, 0, 0.8);
+    z-index: 25;
+  }
+
+  /* -----------------------------------------------------------------------
+     TITLE SCREEN (matches reference top-left)
+     ----------------------------------------------------------------------- */
+  .title-top {
+    position: fixed;
+    top: 26px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .title-heading {
+    margin: 0;
+    font-size: clamp(1.45rem, 3.8vw, 2.15rem);
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 0.03em;
+    color: #fff;
+    text-transform: uppercase;
+    text-shadow: 0 3px 0 rgba(0, 0, 0, 0.85);
+  }
+
+  .title-meta {
+    margin-top: 6px;
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #bdbab5;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+  }
+
+  .title-meta .gold { color: var(--gold); }
+
+  .title-center-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(14px, 2.6vh, 22px);
+  }
+
+  .title-play-btn {
+    font-size: clamp(2.4rem, 7vw, 3.8rem);
+    letter-spacing: 0.04em;
+  }
+
+  .title-mid-btn {
+    font-size: clamp(1.35rem, 3.6vw, 2rem);
+  }
+
+  .title-sub-btn {
+    font-size: clamp(1.05rem, 2.8vw, 1.45rem);
+  }
+
+  .title-bottom-left {
+    position: fixed;
+    bottom: 24px;
+    left: 26px;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+  }
+
+  .title-bottom-center {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: clamp(0.85rem, 2.2vw, 1.08rem);
+    color: #a3a09c;
+  }
+
+  .title-bottom-center.mod-on {
+    color: var(--pink);
+    text-shadow: 0 0 14px rgba(255, 79, 216, 0.55), 0 2px 0 #000;
+  }
+
+  .title-bottom-right {
+    position: fixed;
+    bottom: 24px;
+    right: 26px;
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+  }
+
+  .title-toast {
+    position: fixed;
+    bottom: 72px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-family: system-ui, sans-serif;
+    font-size: 0.9rem;
+    font-weight: 800;
+    color: var(--gold);
+    text-shadow: 0 2px 6px #000;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 180ms ease;
+    white-space: nowrap;
+  }
+
+  .title-toast.show { opacity: 1; }
+
+  /* -----------------------------------------------------------------------
+     SETTINGS MENU (matches reference top-middle: blue headers, FAST/GOOD, OFF/ON)
+     ----------------------------------------------------------------------- */
+  .settings-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(16px, 3vh, 26px);
+    width: min(440px, 100%);
+  }
+
+  .set-group {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+  }
+
+  .set-label {
+    font-size: clamp(0.8rem, 2vw, 0.95rem);
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--blue-label);
+  }
+
+  .set-label.pink { color: var(--pink); }
+
+  .set-pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    justify-items: center;
+    width: 100%;
+    max-width: 300px;
+    gap: 12px;
+  }
+
+  .set-opt {
+    font-size: clamp(1.55rem, 4.4vw, 2.25rem);
+    color: var(--dim);
+  }
+
+  .set-opt.active {
+    color: #ffffff;
+  }
+
+  .set-opt.active.mod-hot {
+    color: var(--pink);
+  }
+
+  .set-util-row {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    margin-top: 8px;
+  }
+
+  .set-util-btn {
+    font-family: system-ui, sans-serif;
+    font-style: normal;
+    font-size: 0.85rem;
+    font-weight: 800;
+    color: #9e9b97;
+    letter-spacing: 0.05em;
+  }
+
+  .set-util-btn.danger {
+    color: #f87171;
+  }
+
+  /* -----------------------------------------------------------------------
+     SHOP & OUTFIT 4x2 SQUARE GRIDS (matches reference bottom-left & bottom-middle)
+     ----------------------------------------------------------------------- */
+  .grid-wrap {
+    width: min(680px, 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+    margin-top: 26px;
+  }
+
+  .grid-cue {
+    font-size: 0.78rem;
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 0.05em;
+    color: #d6d3cd;
+    text-transform: uppercase;
+    min-height: 1em;
+    text-align: center;
+  }
+
+  .square-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: clamp(12px, 2.6vw, 22px);
+    width: 100%;
+  }
+
+  @media (max-width: 560px) {
+    .square-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      max-width: 320px;
+    }
+    .grid-wrap {
+      margin-top: 48px;
+      max-height: calc(100vh - 96px);
+      overflow-y: auto;
+      padding: 4px 2px 16px;
+    }
+  }
+
+  .sq-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    min-width: 0;
+  }
+
+  .sq-price {
+    font-size: clamp(0.76rem, 1.8vw, 0.92rem);
+    font-weight: 900;
+    font-style: italic;
+    color: #c8c5c0;
+    font-variant-numeric: tabular-nums;
+    min-height: 1.15em;
+    line-height: 1.15;
+    text-shadow: 0 1px 0 #000;
+  }
+
+  .sq-price.can-afford {
+    color: var(--gold);
+  }
+
+  .sq-price.owned-tag {
+    color: #7ee74b;
+  }
+
+  .sq-card {
+    appearance: none;
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    max-width: 132px;
+    background: #0d0d0d;
+    border: 2.5px solid #e6e4e0;
+    border-radius: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 6px 7px;
+    cursor: pointer;
+    color: #fff;
+    font-family: inherit;
+    transition: transform 80ms ease, border-color 90ms ease, background 90ms ease;
+    position: relative;
+  }
+
+  .sq-card:hover {
+    transform: translateY(-2px);
+    background: #171615;
+  }
+
+  .sq-card:active {
+    transform: scale(0.96);
+  }
+
+  .sq-card:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .sq-card.selected,
+  .sq-card.owned-single {
+    border-color: #ffffff;
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.35);
+  }
+
+  .sq-card.cannot-afford {
+    opacity: 0.68;
+  }
+
+  .sq-icon-area {
+    flex: 1;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .sq-name {
+    font-size: clamp(0.6rem, 1.45vw, 0.72rem);
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: #f3f1ec;
+    text-align: center;
+    line-height: 1.05;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 100%;
+  }
+
+  /* Segmented square pips below multi-tier shop cards */
+  .sq-pips {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    height: 13px;
+    width: 100%;
+    max-width: 120px;
+  }
+
+  .sq-pip {
+    width: 11px;
+    height: 11px;
+    border: 1.8px solid #d4d1cc;
+    background: transparent;
+    flex-shrink: 0;
+  }
+
+  .sq-pip.filled {
+    background: #ffffff;
+    border-color: #ffffff;
+  }
+
+  .sq-check {
+    width: 13px;
+    height: 13px;
+    border: 2px solid #d4d1cc;
+    background: transparent;
+  }
+
+  .sq-check.filled {
+    background: #ffffff;
+    border-color: #ffffff;
+  }
+
+  .grid-desc {
+    font-family: system-ui, -apple-system, sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: #c8c5c0;
+    text-align: center;
+    min-height: 1.3em;
+    max-width: 560px;
+    padding: 0 12px;
+  }
+
+  /* -----------------------------------------------------------------------
+     DEAD MENU (matches reference top-right: dark box over solid orange lava!)
+     ----------------------------------------------------------------------- */
+  .dead-panel {
+    width: min(86vw, 760px);
+    background: rgba(0, 0, 0, 0.78);
+    border: 2px solid rgba(255, 255, 255, 0.08);
+    padding: clamp(20px, 4vw, 32px) clamp(20px, 4.5vw, 40px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    position: relative;
+  }
+
+  .dead-top-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .dead-stats-left {
+    font-family: "Courier New", ui-monospace, monospace;
+    font-size: clamp(0.76rem, 1.8vw, 0.92rem);
+    font-weight: 700;
+    color: #e5e3de;
+    line-height: 1.5;
+    text-align: left;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dead-title {
+    margin: 0;
+    font-size: clamp(1.7rem, 4.8vw, 2.7rem);
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 0.02em;
+    color: #ffffff;
+    text-transform: uppercase;
+    text-align: center;
+    line-height: 1;
+  }
+
+  .dead-stats-right {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dead-high-label {
+    font-size: 0.85rem;
+    font-weight: 900;
+    font-style: italic;
+    color: #e5e3de;
+  }
+
+  .dead-high-val {
+    font-size: clamp(1rem, 2.5vw, 1.35rem);
+    font-weight: 900;
+    font-style: italic;
+    color: #fff;
+  }
+
+  .dead-new-best {
+    font-size: 0.78rem;
+    font-weight: 900;
+    font-style: italic;
+    color: var(--pink);
+    text-transform: uppercase;
+    min-height: 1em;
+  }
+
+  /* XP bar + Watch Ad row */
+  .dead-mid-row {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 20px;
+    margin-top: 6px;
+  }
+
+  @media (max-width: 560px) {
+    .dead-mid-row {
+      grid-template-columns: 1fr;
+    }
+    .dead-top-row {
+      grid-template-columns: 1fr;
+      text-align: center;
+    }
+    .dead-stats-left, .dead-stats-right {
+      text-align: center;
+    }
+  }
+
+  .xp-wrap {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .xp-top {
+    display: flex;
+    justify-content: space-between;
+    font-family: system-ui, sans-serif;
+    font-size: 0.82rem;
+    font-weight: 800;
+    color: #e5e3de;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .xp-track {
+    width: 100%;
+    height: 22px;
+    background: #2f2f2f;
+    border: 2px solid #9e9c98;
+    overflow: hidden;
+  }
+
+  .xp-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--green);
+    transition: width 380ms cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .dead-watch-ad {
     display: flex;
     flex-direction: column;
     align-items: center;
     text-align: center;
-    gap: 20px;
-    max-width: 520px;
-    width: 100%;
+    gap: 2px;
+    padding: 6px 10px;
   }
 
-  .game-title {
-    margin: 0;
-    font-size: clamp(3.4rem, 11vw, 6.2rem);
+  .watch-ad-title {
+    font-size: clamp(1rem, 2.4vw, 1.3rem);
     font-weight: 900;
-    letter-spacing: -0.04em;
-    line-height: 0.92;
-    color: #ffffff;
-    text-transform: uppercase;
-    text-shadow:
-      0 6px 0 var(--blue-dark),
-      0 12px 28px rgba(0, 0, 0, 0.65);
-    transform: rotate(-1.5deg);
+    font-style: italic;
+    color: #63b3ff;
   }
 
-  .game-title span {
-    color: var(--blue);
-    display: inline-block;
-    transform: rotate(3deg);
-    text-shadow:
-      0 6px 0 #0d3a82,
-      0 12px 28px rgba(0, 0, 0, 0.65);
-  }
-
-  .title-stats {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 14px;
-    font-size: 1rem;
-    font-weight: 700;
-    color: #dbe4f7;
+  .watch-ad-sub {
+    font-family: system-ui, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 800;
+    color: #e2e8f0;
     font-variant-numeric: tabular-nums;
-    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85);
+    line-height: 1.25;
   }
 
-  .title-stats .sep {
-    color: #5c6a87;
-  }
-
-  .stat-money {
+  .dead-money {
+    font-size: clamp(1.4rem, 3.6vw, 2rem);
+    font-weight: 900;
+    font-style: italic;
     color: var(--gold);
-  }
-
-  .title-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-    width: min(280px, 100%);
-    margin-top: 4px;
-  }
-
-  .title-sub-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  .hint-line {
-    font-size: 0.86rem;
-    color: rgba(219, 228, 247, 0.78);
-    font-weight: 600;
-    letter-spacing: 0.01em;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.8);
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 0 #000;
     margin-top: 2px;
   }
 
-  /* Arcade Buttons */
-  .btn {
-    appearance: none;
-    border: 2px solid transparent;
-    border-radius: 6px;
-    padding: 13px 22px;
-    font-family: inherit;
-    font-size: 1.05rem;
-    font-weight: 900;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
-    color: #fff;
-    background: var(--panel-alt);
-    cursor: pointer;
-    white-space: nowrap;
-    display: inline-flex;
+  .dead-money-sub {
+    font-family: system-ui, sans-serif;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #bdbab5;
+    margin-top: -10px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .dead-actions {
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    justify-content: center;
     gap: 8px;
-    transition: transform 90ms ease, filter 110ms ease, background 110ms ease, border-color 110ms ease;
-    box-shadow: 0 5px 0 #090b10;
-    min-height: 46px;
+    margin-top: 4px;
   }
 
-  .btn:hover:not(:disabled) {
-    filter: brightness(1.09);
-    transform: translateY(-1px);
+  .dead-retry {
+    font-size: clamp(1.85rem, 5vw, 2.65rem);
   }
 
-  .btn:active:not(:disabled) {
-    transform: translateY(3px);
-    box-shadow: 0 2px 0 #090b10;
+  .dead-shop {
+    font-size: clamp(1.25rem, 3.2vw, 1.7rem);
   }
 
-  .btn:focus-visible {
-    outline: 3px solid #7cc4ff;
-    outline-offset: 2px;
-  }
-
-  .btn:disabled {
-    opacity: 0.48;
-    cursor: not-allowed;
-    filter: grayscale(0.25);
-  }
-
-  .btn-play {
-    background: var(--blue);
-    border-color: #7cc4ff;
-    font-size: 1.3rem;
-    padding: 15px 28px;
-    box-shadow: 0 6px 0 var(--blue-dark), 0 10px 24px rgba(46, 139, 255, 0.25);
-  }
-
-  .btn-play:active:not(:disabled) {
-    box-shadow: 0 2px 0 var(--blue-dark);
-  }
-
-  .btn-gold {
-    background: #eab308;
-    color: #141106;
-    border-color: #fef08a;
-    box-shadow: 0 5px 0 var(--gold-dark);
-  }
-
-  .btn-gold:active:not(:disabled) {
-    box-shadow: 0 2px 0 var(--gold-dark);
-  }
-
-  .btn-secondary {
-    background: var(--panel-alt);
-    border-color: var(--border);
-    color: var(--text);
-  }
-
-  .btn-danger {
-    background: var(--red);
-    border-color: #fca5a5;
-    box-shadow: 0 5px 0 var(--red-dark);
-  }
-
-  .btn-danger:active:not(:disabled) {
-    box-shadow: 0 2px 0 var(--red-dark);
-  }
-
-  .btn-sm {
-    padding: 9px 14px;
+  .dead-menu-link {
     font-size: 0.85rem;
-    min-height: 40px;
-    box-shadow: 0 4px 0 #090b10;
+    color: #a8a5a0;
+    margin-top: 2px;
   }
 
-  /* Minimalist HUD */
+  /* Fake Parody "Ad" Overlay */
+  .ad-box {
+    width: min(440px, 92vw);
+    background: #141312;
+    border: 3px solid #63b3ff;
+    padding: 28px 22px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .ad-title {
+    margin: 0;
+    font-size: 1.75rem;
+    font-style: italic;
+    color: #fff;
+  }
+
+  .ad-copy {
+    margin: 0;
+    font-family: system-ui, sans-serif;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #d6d3cd;
+    line-height: 1.45;
+  }
+
+  .ad-timer {
+    font-size: 1.3rem;
+    font-style: italic;
+    color: var(--green);
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* -----------------------------------------------------------------------
+     MINIMALIST HUD (matches Dani's top hearts, centered gold money/combo)
+     ----------------------------------------------------------------------- */
   #hud {
     position: fixed;
     top: 0;
@@ -264,596 +753,183 @@
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 12px;
-    padding: 14px 18px;
+    padding: 14px 20px;
     pointer-events: none;
   }
 
-  #hud.hidden {
-    display: none;
-  }
+  #hud.hidden { display: none; }
 
-  .hud-group {
+  .hud-left, .hud-center, .hud-right {
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 4px;
   }
 
-  .hud-left {
-    align-items: flex-start;
-    min-width: 110px;
-  }
+  .hud-left { align-items: flex-start; min-width: 110px; }
+  .hud-center { align-items: center; text-align: center; flex: 1; }
+  .hud-right { align-items: flex-end; min-width: 110px; }
 
-  .hud-center {
-    align-items: center;
-    text-align: center;
-    flex: 1;
-  }
-
-  .hud-right {
-    align-items: flex-end;
-    min-width: 120px;
-  }
-
-  .hp-row {
+  .hp-hearts {
     display: flex;
     align-items: center;
-    gap: 5px;
+    gap: 4px;
     flex-wrap: wrap;
     max-width: 190px;
   }
 
-  .hp-sq {
-    width: 18px;
-    height: 18px;
-    border-radius: 3px;
-    background: var(--red);
-    border: 2px solid #fca5a5;
-    box-shadow: 0 2px 0 var(--red-dark);
-    transition: transform 140ms ease, opacity 140ms ease;
+  .heart-svg {
+    width: 22px;
+    height: 22px;
+    display: block;
+    transition: transform 120ms ease, opacity 120ms ease;
   }
 
-  .hp-sq.empty {
-    background: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.2);
-    box-shadow: none;
+  .heart-svg.empty {
+    opacity: 0.25;
     transform: scale(0.86);
   }
 
-  .hud-label {
+  .hud-small {
+    font-family: system-ui, sans-serif;
     font-size: 0.72rem;
     font-weight: 800;
-    letter-spacing: 0.08em;
-    color: var(--muted);
+    color: #b7b4af;
     text-transform: uppercase;
-    text-shadow: 0 2px 4px rgba(0,0,0,0.85);
+    letter-spacing: 0.05em;
+    text-shadow: 0 2px 3px #000;
     font-variant-numeric: tabular-nums;
   }
 
-  .hud-score {
-    font-size: clamp(1.7rem, 4.2vw, 2.35rem);
+  .hud-mod-tag {
+    color: var(--pink);
+    font-style: italic;
     font-weight: 900;
-    line-height: 1;
-    color: #ffffff;
-    font-variant-numeric: tabular-nums;
-    text-shadow: 0 3px 0 #090b10, 0 5px 14px rgba(0, 0, 0, 0.65);
+    font-size: 0.74rem;
+    text-shadow: 0 0 8px rgba(255, 79, 216, 0.5), 0 1px 0 #000;
   }
 
   .hud-money {
-    font-size: 1.25rem;
+    font-size: clamp(1.3rem, 3.4vw, 1.75rem);
     font-weight: 900;
-    line-height: 1;
+    font-style: italic;
     color: var(--gold);
+    line-height: 1;
     font-variant-numeric: tabular-nums;
-    text-shadow: 0 2px 0 #4d3000, 0 4px 10px rgba(0, 0, 0, 0.7);
+    text-shadow: 0 2px 0 #000;
   }
 
-  .combo-wrap {
+  .hud-score-sub {
+    font-size: 0.9rem;
+    font-weight: 900;
+    font-style: italic;
+    color: #ffffff;
+    font-variant-numeric: tabular-nums;
+    text-shadow: 0 2px 0 #000;
+  }
+
+  .hud-combo-wrap {
     display: flex;
     flex-direction: column;
     align-items: flex-end;
-    gap: 3px;
-    min-width: 82px;
+    gap: 2px;
     opacity: 0.35;
-    transition: opacity 120ms ease, transform 120ms ease;
+    transition: opacity 110ms ease, transform 90ms ease;
   }
 
-  .combo-wrap.active {
-    opacity: 1;
-  }
+  .hud-combo-wrap.active { opacity: 1; }
 
-  .combo-text {
-    font-size: 1.15rem;
+  .hud-combo-text {
+    font-size: clamp(1.1rem, 2.8vw, 1.45rem);
     font-weight: 900;
+    font-style: italic;
+    color: var(--pink);
     line-height: 1;
-    color: #c4b5fd;
     font-variant-numeric: tabular-nums;
-    text-shadow: 0 2px 0 #2e1065;
-  }
-
-  .combo-wrap.hot .combo-text {
-    color: #fde047;
-    text-shadow: 0 2px 0 #713f12;
+    text-shadow: 0 2px 0 #000;
   }
 
   .combo-bar {
-    width: 82px;
-    height: 6px;
+    width: 74px;
+    height: 5px;
     background: rgba(255, 255, 255, 0.14);
-    border-radius: 2px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
     overflow: hidden;
-    border: 1px solid rgba(255, 255, 255, 0.18);
   }
 
   .combo-fill {
     height: 100%;
     width: 0%;
-    background: var(--purple);
-    transform-origin: left center;
+    background: var(--pink);
   }
 
-  .combo-wrap.hot .combo-fill {
-    background: var(--gold);
-  }
-
-  .hud-controls {
+  .hud-btns {
     display: flex;
-    align-items: center;
     gap: 6px;
+    margin-top: 2px;
     pointer-events: auto;
-    margin-top: 4px;
   }
 
-  .icon-btn {
+  .hud-icon-btn {
     appearance: none;
-    border: 2px solid var(--border);
-    background: rgba(21, 25, 35, 0.88);
-    color: var(--text);
-    border-radius: 6px;
-    width: 38px;
-    height: 38px;
+    border: 1.8px solid rgba(255, 255, 255, 0.32);
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    width: 34px;
+    height: 34px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     padding: 0;
-    transition: transform 90ms ease, border-color 110ms ease;
   }
 
-  .icon-btn:hover {
-    border-color: #7cc4ff;
-    transform: translateY(-1px);
-  }
+  .hud-icon-btn:hover { border-color: #fff; }
 
-  .icon-btn:active {
-    transform: translateY(1px);
-  }
-
-  .icon-btn:focus-visible {
-    outline: 2px solid #7cc4ff;
-    outline-offset: 2px;
-  }
-
-  /* Play Controls Prompt on Canvas */
   #startTip {
     position: fixed;
     left: 50%;
     bottom: 24%;
     transform: translateX(-50%);
     pointer-events: none;
-    font-size: 1rem;
+    font-size: 0.95rem;
     font-weight: 900;
-    letter-spacing: 0.06em;
+    font-style: italic;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
-    color: #dbeafe;
-    text-shadow: 0 3px 0 #090b10, 0 0 18px rgba(46, 139, 255, 0.5);
+    color: #f3f1ec;
+    text-shadow: 0 2px 0 #000;
     z-index: 9;
-    animation: bob 1.4s ease-in-out infinite;
-    text-align: center;
+    animation: bob 1.3s ease-in-out infinite;
     white-space: nowrap;
   }
 
-  #startTip.hidden {
-    display: none;
-  }
+  #startTip.hidden { display: none; }
 
   @keyframes bob {
     0%, 100% { transform: translate(-50%, 0); opacity: 0.92; }
-    50% { transform: translate(-50%, -6px); opacity: 0.55; }
+    50% { transform: translate(-50%, -6px); opacity: 0.5; }
   }
 
-  /* Modals (Shop, Settings, Pause, Game Over) */
-  .modal {
-    width: min(760px, 100%);
-    max-height: min(90vh, 780px);
-    background: var(--panel);
-    border: 2px solid var(--border);
-    border-radius: 10px;
-    box-shadow: 0 10px 0 #07090e, 0 24px 60px rgba(0, 0, 0, 0.65);
+  /* Pause box */
+  .pause-box {
+    background: rgba(0, 0, 0, 0.85);
+    border: 2px solid #e6e4e0;
+    padding: 26px 38px;
     display: flex;
     flex-direction: column;
-    overflow: hidden;
-  }
-
-  .modal.modal-narrow {
-    width: min(440px, 100%);
-  }
-
-  .modal-header {
-    display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 18px 22px;
-    border-bottom: 2px solid var(--border);
-    background: #111520;
+    gap: 14px;
   }
 
-  .modal-title {
-    margin: 0;
-    font-size: 1.55rem;
-    font-weight: 900;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-  }
-
-  .modal-money {
-    font-size: 1.25rem;
-    font-weight: 900;
-    color: var(--gold);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .modal-body {
-    padding: 18px 22px;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-  }
-
-  .modal-footer {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px 22px;
-    border-top: 2px solid var(--border);
-    background: #111520;
-  }
-
-  /* Shop Grid */
-  .shop-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-  }
-
-  @media (max-width: 600px) {
-    .shop-grid {
-      grid-template-columns: 1fr;
-    }
-    .modal-header, .modal-body, .modal-footer {
-      padding-left: 14px;
-      padding-right: 14px;
-    }
-  }
-
-  .shop-item {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 14px;
-    background: var(--panel-alt);
-    border: 2px solid var(--border);
-    border-radius: 8px;
-    transition: border-color 120ms ease;
-  }
-
-  .shop-item.owned {
-    border-color: rgba(34, 197, 94, 0.55);
-  }
-
-  .shop-top {
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-  }
-
-  .shop-icon {
-    width: 44px;
-    height: 44px;
-    border-radius: 6px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    border: 2px solid rgba(255,255,255,0.22);
-    box-shadow: 0 3px 0 rgba(0,0,0,0.4);
-  }
-
-  .shop-info {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .shop-name-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-  }
-
-  .shop-name {
-    font-size: 1.02rem;
-    font-weight: 900;
-    color: #fff;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .shop-tier {
-    font-size: 0.78rem;
-    font-weight: 800;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  .shop-desc {
-    margin: 4px 0 0;
-    font-size: 0.84rem;
-    line-height: 1.38;
-    color: #b7c2d9;
-  }
-
-  .tier-pips {
-    display: flex;
-    gap: 4px;
-    margin-top: 8px;
-  }
-
-  .pip {
-    height: 6px;
-    flex: 1;
-    max-width: 24px;
-    border-radius: 2px;
-    background: #283146;
-  }
-
-  .pip.filled {
-    background: var(--blue);
-  }
-
-  .pip.filled-single {
-    background: var(--green);
-  }
-
-  .buy-btn {
-    width: 100%;
-    padding: 9px 12px;
-    min-height: 40px;
-    font-size: 0.9rem;
-    font-variant-numeric: tabular-nums;
-    box-shadow: 0 3px 0 #090b10;
-  }
-
-  .buy-btn.can-afford {
-    background: var(--green);
-    border-color: #86efac;
-    color: #052e16;
-    box-shadow: 0 3px 0 var(--green-dark);
-  }
-
-  .buy-btn.owned-btn {
-    background: #1f2b27;
-    border-color: rgba(34, 197, 94, 0.45);
-    color: #86efac;
-    box-shadow: none;
-    opacity: 1;
-  }
-
-  /* Settings */
-  .setting-list {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .setting-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    padding: 12px 14px;
-    background: var(--panel-alt);
-    border: 2px solid var(--border);
-    border-radius: 8px;
-  }
-
-  .setting-label {
-    font-weight: 800;
-    font-size: 0.98rem;
-  }
-
-  .setting-sub {
-    font-size: 0.8rem;
-    color: var(--muted);
-    margin-top: 2px;
-  }
-
-  .toggle {
-    position: relative;
-    width: 56px;
-    height: 30px;
-    flex-shrink: 0;
-    border-radius: 6px;
-    border: 2px solid var(--border);
-    background: #0d111a;
-    cursor: pointer;
-    padding: 0;
-    transition: background 140ms ease, border-color 140ms ease;
-  }
-
-  .toggle::after {
-    content: "";
-    position: absolute;
-    top: 3px;
-    left: 3px;
-    width: 20px;
-    height: 20px;
-    border-radius: 4px;
-    background: #64748b;
-    transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background 140ms ease;
-  }
-
-  .toggle[aria-checked="true"] {
-    background: rgba(46, 139, 255, 0.25);
-    border-color: var(--blue);
-  }
-
-  .toggle[aria-checked="true"]::after {
-    transform: translateX(26px);
-    background: var(--blue);
-  }
-
-  .toggle:focus-visible {
-    outline: 3px solid #7cc4ff;
-    outline-offset: 2px;
-  }
-
-  .settings-divider {
-    height: 2px;
-    background: var(--border);
-    margin: 14px 0;
-  }
-
-  .settings-extra-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  /* Game Over */
-  .gameover-card {
-    text-align: center;
-    padding: 26px 24px;
-    gap: 18px;
-  }
-
-  .go-title {
-    margin: 0;
-    font-size: clamp(2.2rem, 6vw, 3rem);
-    font-weight: 900;
-    letter-spacing: -0.02em;
-    color: var(--red);
-    text-transform: uppercase;
-    text-shadow: 0 4px 0 var(--red-dark);
-  }
-
-  .go-reason {
-    margin: 4px 0 0;
-    font-size: 0.92rem;
-    font-weight: 700;
-    color: var(--muted);
-  }
-
-  .go-stats {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 10px;
-    margin: 6px 0;
-  }
-
-  @media (max-width: 440px) {
-    .go-stats {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .go-stat {
-    background: var(--panel-alt);
-    border: 2px solid var(--border);
-    border-radius: 8px;
-    padding: 12px 8px;
-  }
-
-  .go-stat-label {
-    font-size: 0.72rem;
-    font-weight: 800;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
-  }
-
-  .go-stat-val {
-    margin-top: 4px;
-    font-size: 1.4rem;
-    font-weight: 900;
-    font-variant-numeric: tabular-nums;
-    color: #fff;
-  }
-
-  .go-stat-val.gold {
-    color: var(--gold);
-  }
-
-  .go-stat-val.best {
-    color: #7cc4ff;
-  }
-
-  .new-best-line {
-    font-size: 0.85rem;
-    font-weight: 900;
-    letter-spacing: 0.08em;
-    color: var(--gold);
-    text-transform: uppercase;
-    min-height: 1.1em;
-  }
-
-  .go-breakdown {
-    font-size: 0.84rem;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-    margin-top: -6px;
-  }
-
-  .go-actions {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 12px;
-  }
-
-  .go-footer-link {
-    background: none;
-    border: none;
-    color: var(--muted);
-    font-family: inherit;
-    font-size: 0.85rem;
-    font-weight: 800;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    cursor: pointer;
-    padding: 6px 10px;
-    margin: 0 auto;
-    display: inline-block;
-  }
-
-  .go-footer-link:hover {
-    color: #fff;
-    text-decoration: underline;
-  }
-
-  /* Pause */
-  .pause-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
+  .pause-title {
+    margin: 0 0 4px;
+    font-size: 2rem;
+    font-style: italic;
   }
 
   @media (prefers-reduced-motion: reduce) {
     #startTip { animation: none; }
-    .btn, .overlay, .toggle::after { transition: none; }
+    .txt-btn, .sq-card, .xp-fill { transition: none; }
   }
 </style>
 </head>
@@ -863,15 +939,16 @@
 
 <!-- Active HUD -->
 <header id="hud" class="hidden" aria-live="polite">
-  <div class="hud-group hud-left">
-    <div class="hp-row" id="hpBar"></div>
-    <div class="hud-label" id="hpLabel">HP 2 / 2</div>
-    <div class="hud-controls">
-      <button type="button" class="icon-btn" id="btnMuteHud" aria-label="Toggle Sound" title="Toggle Sound (M)">
-        <svg id="muteIconHud" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square" stroke-linejoin="miter"></svg>
+  <div class="hud-left">
+    <div class="hp-hearts" id="hpBar"></div>
+    <div class="hud-small" id="hpLabel">HP 2/2</div>
+    <div class="hud-mod-tag hidden" id="hudModTag">EVEN WORSE 2X</div>
+    <div class="hud-btns">
+      <button type="button" class="hud-icon-btn" id="btnMuteHud" aria-label="Toggle Sound" title="Toggle Sound">
+        <svg id="muteIconHud" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"></svg>
       </button>
-      <button type="button" class="icon-btn" id="btnPauseHud" aria-label="Pause" title="Pause (Esc)">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+      <button type="button" class="hud-icon-btn" id="btnPauseHud" aria-label="Pause" title="Pause">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
           <rect x="6" y="5" width="4" height="14"></rect>
           <rect x="14" y="5" width="4" height="14"></rect>
         </svg>
@@ -879,154 +956,187 @@
     </div>
   </div>
 
-  <div class="hud-group hud-center">
-    <div class="hud-score" id="hudScore">0</div>
-    <div class="hud-label" id="hudHeight">0m · Best 0</div>
+  <div class="hud-center">
+    <div class="hud-money" id="hudMoney">$0</div>
+    <div class="hud-score-sub" id="hudScore">0 pts · 0m</div>
   </div>
 
-  <div class="hud-group hud-right">
-    <div class="hud-money" id="hudMoney">$0</div>
-    <div class="combo-wrap" id="comboWrap">
-      <div class="combo-text" id="comboText">x1</div>
+  <div class="hud-right">
+    <div class="hud-combo-wrap" id="comboWrap">
+      <div class="hud-combo-text" id="comboText">x1</div>
       <div class="combo-bar"><div class="combo-fill" id="comboFill"></div></div>
     </div>
+    <div class="hud-small" id="hudLevel">LV 1</div>
   </div>
 </header>
 
-<div id="startTip" class="hidden">Click &amp; Hold to Grapple</div>
+<div id="startTip" class="hidden">Tap Left / Right Half to Swing</div>
 
 <!-- Title Screen -->
-<section id="titleScreen" class="overlay scrim-soft">
-  <div class="title-wrap">
-    <h1 class="game-title">BAD <span>GAME</span></h1>
-    <div class="title-stats">
-      <span>Best <strong id="titleBest">0</strong></span>
-      <span class="sep">·</span>
-      <span class="stat-money">$<strong id="titleMoney">0</strong></span>
+<section id="titleScreen" class="overlay overlay-title-bg">
+  <div class="title-top">
+    <h1 class="title-heading">BAD GAME</h1>
+    <div class="title-meta">
+      Best <strong id="titleBest">0</strong> · Level <strong id="titleLevel">1</strong> · <span class="gold">$<strong id="titleMoney">0</strong></span>
     </div>
-    <div class="title-actions">
-      <button type="button" class="btn btn-play" id="btnPlay">Play</button>
-      <div class="title-sub-actions">
-        <button type="button" class="btn btn-gold" id="btnOpenShopTitle">Shop</button>
-        <button type="button" class="btn btn-secondary" id="btnOpenSettingsTitle">Settings</button>
+  </div>
+
+  <div class="title-center-stack">
+    <button type="button" class="txt-btn title-play-btn" id="btnPlay">PLAY</button>
+    <button type="button" class="txt-btn title-mid-btn" id="btnOpenShopTitle">SHOP</button>
+    <button type="button" class="txt-btn title-sub-btn" id="btnOpenOutfitTitle">CUSTOMIZE</button>
+  </div>
+
+  <button type="button" class="txt-btn title-bottom-left" id="btnOpenSettingsTitle">SETTINGS</button>
+  <button type="button" class="txt-btn title-bottom-center" id="btnToggleModTitle">EVEN WORSE: OFF</button>
+  <button type="button" class="txt-btn title-bottom-right" id="btnExitTitle">EXIT</button>
+  <div class="title-toast" id="titleToast"></div>
+</section>
+
+<!-- Settings Menu -->
+<section id="settingsScreen" class="overlay overlay-menu-bg hidden" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
+  <button type="button" class="txt-btn corner-back" id="btnSettingsBack">BACK</button>
+  <h2 id="settingsHeading" style="position:absolute;left:-9999px;">Settings</h2>
+
+  <div class="settings-stack">
+    <div class="set-group">
+      <div class="set-label">GRAPHICS</div>
+      <div class="set-pair">
+        <button type="button" class="txt-btn set-opt" id="optGfxFast">FAST</button>
+        <button type="button" class="txt-btn set-opt" id="optGfxGood">GOOD</button>
       </div>
     </div>
-    <div class="hint-line">Hold Click / Touch / Space to grapple · Rapid-click to chain swings</div>
+
+    <div class="set-group">
+      <div class="set-label">SOUNDS</div>
+      <div class="set-pair">
+        <button type="button" class="txt-btn set-opt" id="optSfxOff">OFF</button>
+        <button type="button" class="txt-btn set-opt" id="optSfxOn">ON</button>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <div class="set-label">MUSIC</div>
+      <div class="set-pair">
+        <button type="button" class="txt-btn set-opt" id="optMusOff">OFF</button>
+        <button type="button" class="txt-btn set-opt" id="optMusOn">ON</button>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <div class="set-label">SCREEN SHAKE</div>
+      <div class="set-pair">
+        <button type="button" class="txt-btn set-opt" id="optShakeOff">OFF</button>
+        <button type="button" class="txt-btn set-opt" id="optShakeOn">ON</button>
+      </div>
+    </div>
+
+    <div class="set-group">
+      <div class="set-label pink">EVEN WORSE GAME</div>
+      <div class="set-pair">
+        <button type="button" class="txt-btn set-opt" id="optModOff">OFF</button>
+        <button type="button" class="txt-btn set-opt" id="optModOn">ON</button>
+      </div>
+    </div>
+
+    <div class="set-util-row">
+      <button type="button" class="txt-btn set-util-btn" id="btnExportHtml">SAVE .HTML</button>
+      <button type="button" class="txt-btn set-util-btn danger" id="btnResetSave">RESET SAVE</button>
+    </div>
   </div>
 </section>
 
-<!-- Shop Modal -->
-<section id="shopScreen" class="overlay scrim-heavy hidden" role="dialog" aria-modal="true" aria-labelledby="shopHeading">
-  <div class="modal">
-    <div class="modal-header">
-      <h2 class="modal-title" id="shopHeading">Upgrade Shop</h2>
-      <div class="modal-money" id="shopMoney">$0</div>
-    </div>
-    <div class="modal-body">
-      <div class="shop-grid" id="shopGrid"></div>
-    </div>
-    <div class="modal-footer">
-      <button type="button" class="btn btn-secondary btn-sm" id="btnShopBack">Back</button>
-      <button type="button" class="btn btn-play btn-sm" id="btnShopPlay">Play</button>
-    </div>
+<!-- Shop Menu (exact 4x2 square bordered grid) -->
+<section id="shopScreen" class="overlay overlay-menu-bg hidden" role="dialog" aria-modal="true" aria-labelledby="shopHeading">
+  <button type="button" class="txt-btn corner-back" id="btnShopBack">BACK</button>
+  <div class="corner-money" id="shopMoney">$0</div>
+  <h2 id="shopHeading" style="position:absolute;left:-9999px;">Shop</h2>
+
+  <div class="grid-wrap">
+    <div class="square-grid" id="shopGrid"></div>
+    <div class="grid-desc" id="shopDesc">Click any box to buy an upgrade.</div>
   </div>
 </section>
 
-<!-- Settings Modal -->
-<section id="settingsScreen" class="overlay scrim-heavy hidden" role="dialog" aria-modal="true" aria-labelledby="settingsHeading">
-  <div class="modal modal-narrow">
-    <div class="modal-header">
-      <h2 class="modal-title" id="settingsHeading">Settings</h2>
-      <button type="button" class="icon-btn" id="btnSettingsCloseX" aria-label="Close Settings">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="square">
-          <line x1="6" y1="6" x2="18" y2="18"></line>
-          <line x1="18" y1="6" x2="6" y2="18"></line>
-        </svg>
+<!-- Outfit / Customize Menu (exact 4x2 square bordered grid) -->
+<section id="outfitScreen" class="overlay overlay-menu-bg hidden" role="dialog" aria-modal="true" aria-labelledby="outfitHeading">
+  <button type="button" class="txt-btn corner-back" id="btnOutfitBack">BACK</button>
+  <div class="corner-money" id="outfitMoney">$0</div>
+  <h2 id="outfitHeading" style="position:absolute;left:-9999px;">Customize</h2>
+
+  <div class="grid-wrap">
+    <div class="grid-cue">CLICK TO USE!</div>
+    <div class="square-grid" id="outfitGrid"></div>
+    <div class="grid-desc" id="outfitDesc">Pick your cube skin (top row) and grappling rope color (bottom row).</div>
+  </div>
+</section>
+
+<!-- Pause Menu -->
+<section id="pauseScreen" class="overlay overlay-menu-bg hidden" role="dialog" aria-modal="true" aria-labelledby="pauseHeading">
+  <div class="pause-box">
+    <h2 class="pause-title" id="pauseHeading">PAUSED</h2>
+    <button type="button" class="txt-btn title-mid-btn" id="btnResume">RESUME</button>
+    <button type="button" class="txt-btn title-sub-btn" id="btnPauseRestart">RESTART</button>
+    <button type="button" class="txt-btn title-sub-btn" id="btnPauseSettings">SETTINGS</button>
+    <button type="button" class="txt-btn title-sub-btn dim" id="btnPauseTitle">TITLE</button>
+  </div>
+</section>
+
+<!-- Dead / Game Over Menu (matches reference top-right over live orange lava!) -->
+<section id="gameOverScreen" class="overlay overlay-dead-bg hidden" role="dialog" aria-modal="true" aria-labelledby="goHeading">
+  <div class="dead-panel">
+    <div class="dead-top-row">
+      <div class="dead-stats-left" id="goLeftStats">
+        kills: +0<br>
+        distance: +0m<br>
+        score: +0
+      </div>
+      <div>
+        <h2 class="dead-title" id="goHeading">YOU DED!</h2>
+        <div class="dead-new-best" id="goReason">Melted in lava</div>
+      </div>
+      <div class="dead-stats-right">
+        <div class="dead-high-label">Highscore</div>
+        <div class="dead-high-val" id="goBest">$0</div>
+        <div class="dead-new-best" id="goNewBest"></div>
+      </div>
+    </div>
+
+    <div class="dead-mid-row">
+      <div class="xp-wrap">
+        <div class="xp-top">
+          <span id="goXpGain">+0</span>
+          <span id="goLevelText">level 1</span>
+        </div>
+        <div class="xp-track">
+          <div class="xp-fill" id="goXpFill"></div>
+        </div>
+      </div>
+
+      <button type="button" class="txt-btn dead-watch-ad" id="btnWatchAd">
+        <span class="watch-ad-title">WATCH AD</span>
+        <span class="watch-ad-sub" id="watchAdSub">+1 LEVEL<br>+$150</span>
       </button>
     </div>
-    <div class="modal-body">
-      <div class="setting-list">
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Pixelated Filter</div>
-            <div class="setting-sub">Low-res chunky retro rendering</div>
-          </div>
-          <button type="button" class="toggle" id="togPixel" role="switch" aria-checked="false" aria-label="Pixelated Filter"></button>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Sound Effects</div>
-            <div class="setting-sub">Synthesized Web Audio FX</div>
-          </div>
-          <button type="button" class="toggle" id="togSfx" role="switch" aria-checked="true" aria-label="Sound Effects"></button>
-        </div>
-        <div class="setting-row">
-          <div>
-            <div class="setting-label">Screen Shake</div>
-            <div class="setting-sub">Impact punch and explosion rattle</div>
-          </div>
-          <button type="button" class="toggle" id="togShake" role="switch" aria-checked="true" aria-label="Screen Shake"></button>
-        </div>
-      </div>
 
-      <div class="settings-divider"></div>
+    <div class="dead-money" id="goMoney">$0</div>
+    <div class="dead-money-sub" id="goBreakdown">Run bonus +$0 · Money cubes +$0</div>
 
-      <div class="settings-extra-actions">
-        <button type="button" class="btn btn-secondary btn-sm" id="btnExportHtml">Save .html</button>
-        <button type="button" class="btn btn-danger btn-sm" id="btnResetSave">Reset Save</button>
-      </div>
-    </div>
-    <div class="modal-footer">
-      <button type="button" class="btn btn-secondary btn-sm" id="btnSettingsBack" style="width:100%;">Done</button>
+    <div class="dead-actions">
+      <button type="button" class="txt-btn dead-retry" id="btnRetry">RETRY</button>
+      <button type="button" class="txt-btn dead-shop" id="btnGoShop">SHOP</button>
+      <button type="button" class="txt-btn dead-menu-link" id="btnGoTitle">TITLE SCREEN</button>
     </div>
   </div>
 </section>
 
-<!-- Pause Modal -->
-<section id="pauseScreen" class="overlay scrim-heavy hidden" role="dialog" aria-modal="true" aria-labelledby="pauseHeading">
-  <div class="modal modal-narrow">
-    <div class="modal-header">
-      <h2 class="modal-title" id="pauseHeading">Paused</h2>
-    </div>
-    <div class="modal-body">
-      <div class="pause-actions">
-        <button type="button" class="btn btn-play" id="btnResume">Resume</button>
-        <button type="button" class="btn btn-secondary" id="btnPauseRestart">Restart</button>
-        <button type="button" class="btn btn-secondary" id="btnPauseSettings">Settings</button>
-        <button type="button" class="btn btn-secondary" id="btnPauseTitle">Title Screen</button>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- Game Over Screen -->
-<section id="gameOverScreen" class="overlay scrim-heavy hidden" role="dialog" aria-modal="true" aria-labelledby="goHeading">
-  <div class="modal modal-narrow gameover-card">
-    <div>
-      <h2 class="go-title" id="goHeading">Game Over</h2>
-      <p class="go-reason" id="goReason">Melted in lava</p>
-    </div>
-    <div class="new-best-line" id="goNewBest"></div>
-    <div class="go-stats">
-      <div class="go-stat">
-        <div class="go-stat-label">Score</div>
-        <div class="go-stat-val" id="goScore">0</div>
-      </div>
-      <div class="go-stat">
-        <div class="go-stat-label">Best</div>
-        <div class="go-stat-val best" id="goBest">0</div>
-      </div>
-      <div class="go-stat">
-        <div class="go-stat-label">Earned</div>
-        <div class="go-stat-val gold" id="goEarned">+$0</div>
-      </div>
-    </div>
-    <div class="go-breakdown" id="goBreakdown">Score bonus $0 · Cubes $0 · Total $0</div>
-    <div class="go-actions">
-      <button type="button" class="btn btn-play" id="btnRetry">Retry</button>
-      <button type="button" class="btn btn-gold" id="btnGoShop">Shop</button>
-    </div>
-    <button type="button" class="go-footer-link" id="btnGoTitle">Title Screen</button>
+<!-- Parody In-Universe "Ad" Reward Overlay (zero external network calls) -->
+<section id="adScreen" class="overlay overlay-menu-bg hidden" role="dialog" aria-modal="true" aria-labelledby="adHeading">
+  <div class="ad-box">
+    <h3 class="ad-title" id="adHeading">DRINK MILK.</h3>
+    <p class="ad-copy" id="adCopy">Sponsored by Milk Gang. Strong bones make your grappling cube 100% less bad (source: trust me bro).</p>
+    <div class="ad-timer" id="adTimer">3s...</div>
+    <button type="button" class="txt-btn title-sub-btn hidden" id="btnAdClaim" style="color: var(--green);">CLAIM +1 LEVEL!</button>
   </div>
 </section>
 
@@ -1035,13 +1145,15 @@
   'use strict';
 
   // =========================================================================
-  // 1. PERSISTENCE & UPGRADE DEFINITIONS
+  // 1. PERSISTENCE, UPGRADES & OUTFITS
   // =========================================================================
   const SAVE_KEY = 'bad_game_save_v1';
 
   const DEFAULT_SAVE = {
     highScore: 0,
     money: 0,
+    level: 1,
+    xp: 0,
     upgrades: {
       hp: 0,
       rope: 0,
@@ -1052,10 +1164,18 @@
       thicc: false,
       laserRope: false
     },
+    outfits: {
+      skins: ['blue'],
+      ropes: ['cyan'],
+      activeSkin: 'blue',
+      activeRope: 'cyan'
+    },
     settings: {
-      pixelated: false,
+      pixelated: true, // Matches FAST graphics default
       sfx: true,
-      shake: true
+      music: true,
+      shake: true,
+      evenWorse: false
     }
   };
 
@@ -1065,107 +1185,121 @@
       name: '+HP',
       multi: true,
       costs: [60, 140, 260, 440, 700, 1050],
-      bg: '#ef4444',
-      desc: (lvl) => `Max HP: ${2 + lvl} -> ${2 + lvl + 1}. Survive more red cubes.`,
-      maxDesc: (lvl) => `Max HP: ${2 + lvl}. Maximum toughness reached.`,
-      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><path d="M12 20s-7-4.5-7-9.6C5 7.4 7.3 5 10 5c1.5 0 2.7.8 2 2 0 0 .5-2 2-2 2.7 0 5 2.4 5 5.4C19 15.5 12 20 12 20z"/></svg>`
+      desc: (lvl) => `Increases max HP (${2 + lvl} -> ${2 + lvl + 1}) so you survive more red cubes & lava.`,
+      maxDesc: (lvl) => `Max HP reached (${2 + lvl}). Absolute tank.`,
+      icon: `<svg width="42" height="42" viewBox="0 0 24 24" fill="#ef4444"><path d="M12 21s-7.4-4.7-7.4-10.2C4.6 7.5 7 5 9.9 5c1.6 0 2.9.9 2.1 2.2 0 0 .5-2.2 2.1-2.2 2.9 0 5.3 2.5 5.3 5.8C19.4 16.3 12 21 12 21z"/></svg>`
     },
     {
       id: 'rope',
-      name: 'Better Rope',
+      name: 'BETTER ROPE',
       multi: true,
       costs: [50, 120, 230, 390, 620],
-      bg: '#2e8bff',
-      desc: (lvl) => `Reach: ${365 + lvl * 72} -> ${365 + (lvl + 1) * 72}px and stronger winch pull.`,
-      maxDesc: (lvl) => `Reach: ${365 + lvl * 72}px. Max swing distance.`,
-      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="square"><path d="M4 20L17 7"/><rect x="15" y="4" width="5" height="5" fill="#fff"/><rect x="3" y="18" width="4" height="4" fill="#7cc4ff"/></svg>`
+      desc: (lvl) => `Increases grapple reach (${365 + lvl * 72} -> ${365 + (lvl + 1) * 72}px) & reel force.`,
+      maxDesc: (lvl) => `Max grapple reach (${365 + lvl * 72}px).`,
+      icon: `<svg width="44" height="44" viewBox="0 0 28 28"><rect x="4" y="16" width="8" height="8" fill="#2e8bff"/><line x1="10" y1="18" x2="21" y2="7" stroke="#6ee322" stroke-width="2.5"/><rect x="18" y="4" width="6" height="6" fill="none" stroke="#d946ef" stroke-width="2.2"/></svg>`
     },
     {
       id: 'combo',
-      name: '+Combo',
+      name: '+COMBO',
       multi: true,
       costs: [75, 160, 290, 480, 750],
-      bg: '#8b5cf6',
-      desc: (lvl) => `Cap: x${5 + lvl * 3} -> x${5 + (lvl + 1) * 3} and +0.6s timer duration.`,
-      maxDesc: (lvl) => `Cap: x${5 + lvl * 3} combo. Maximum multiplier.`,
-      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><text x="12" y="17" text-anchor="middle" font-size="14" font-weight="900" font-family="system-ui,sans-serif">x+</text></svg>`
+      desc: (lvl) => `Raises max combo cap (x${5 + lvl * 3} -> x${5 + (lvl + 1) * 3}) & timer duration.`,
+      maxDesc: (lvl) => `Max combo cap (x${5 + lvl * 3}) unlocked.`,
+      icon: `<svg width="48" height="44" viewBox="0 0 48 40"><rect x="4" y="4" width="40" height="32" fill="none" stroke="#ff4fd8" stroke-width="3"/><text x="24" y="27" text-anchor="middle" fill="#fff" font-size="18" font-weight="900" font-style="italic" font-family="Arial Black,sans-serif">x4</text></svg>`
     },
     {
       id: 'bullets',
-      name: 'Bullets',
+      name: 'BULLETS',
       multi: true,
       costs: [110, 220, 380, 620, 950],
-      bg: '#38bdf8',
-      desc: (lvl) => lvl === 0
-        ? 'Auto-fires square bullets while airborne.'
-        : `Tier ${lvl + 1}: faster volleys & more bullets per burst.`,
-      maxDesc: () => 'Maximum 6-bullet rapid spread bursts.',
-      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="#fff"><rect x="4" y="10" width="5" height="5"/><rect x="11" y="6" width="5" height="5"/><rect x="16" y="12" width="5" height="5"/></svg>`
+      desc: (lvl) => lvl === 0 ? 'Auto-fires bullets from your cube while swinging.' : `Faster volleys & more bullets per burst (Tier ${lvl + 1}).`,
+      maxDesc: () => 'Max 6-bullet spread barrage!',
+      icon: `<svg width="44" height="44" viewBox="0 0 28 28"><rect x="10" y="10" width="9" height="9" fill="#2e8bff"/><rect x="2" y="13" width="4" height="4" fill="#38bdf8"/><rect x="22" y="13" width="4" height="4" fill="#38bdf8"/><rect x="12" y="2" width="4" height="4" fill="#38bdf8"/><rect x="12" y="22" width="4" height="4" fill="#38bdf8"/></svg>`
     },
     {
       id: 'greenBoi',
-      name: 'Green Boi',
+      name: 'GREEN BOI*',
       multi: false,
-      cost: 180,
-      bg: '#22c55e',
-      desc: () => 'Unlocks Green Cubes that burst into radial bullets on smash.',
-      maxDesc: () => 'Unlocked! Green Cubes explode into bullets.',
-      icon: `<svg width="24" height="24" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" fill="#86efac" stroke="#052e16" stroke-width="2"/><rect x="8" y="9" width="3" height="3" fill="#052e16"/><rect x="13" y="9" width="3" height="3" fill="#052e16"/><rect x="8" y="14" width="8" height="2" fill="#052e16"/></svg>`
+      cost: 150,
+      desc: () => 'Upgrades Green Cubes to explode into a huge 12-bullet chain burst.',
+      maxDesc: () => 'Maxed! Green Boi blasts 12 radial bullets.',
+      icon: `<svg width="42" height="42" viewBox="0 0 28 28"><rect x="3" y="3" width="22" height="22" fill="#22c55e"/><rect x="8" y="8" width="12" height="12" fill="#0d0d0d"/></svg>`
     },
     {
       id: 'moneyBoi',
-      name: 'Money Boi',
+      name: 'MONEY BOI*',
       multi: false,
-      cost: 150,
-      bg: '#eab308',
-      desc: () => 'Unlocks Gold Cubes that award direct cash ($) when broken.',
-      maxDesc: () => 'Unlocked! Gold Cubes drop instant cash.',
-      icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="#141106"><text x="12" y="18" text-anchor="middle" font-size="18" font-weight="900" font-family="system-ui,sans-serif">$</text></svg>`
+      cost: 220,
+      desc: () => 'Upgrades Gold Cubes to spawn more often & pay 3x cash jackpots.',
+      maxDesc: () => 'Maxed! Gold Money Cubes pay huge cash.',
+      icon: `<svg width="42" height="42" viewBox="0 0 28 28"><rect x="3" y="3" width="22" height="22" fill="#f4d03f"/><text x="14" y="20" text-anchor="middle" fill="#1b1502" font-size="16" font-weight="900" font-family="Arial Black,sans-serif">$</text></svg>`
     },
     {
       id: 'thicc',
-      name: 'THICC',
+      name: 'THICC*',
       multi: false,
-      cost: 350,
-      bg: '#1d4ed8',
-      desc: () => 'Makes your cube T H I C C and smashes right through Red Cubes.',
+      cost: 420,
+      desc: () => 'Makes your cube T H I C C and smashes right through Red Cubes!',
       maxDesc: () => 'Unlocked! Smash Red Cubes for bonus points.',
-      icon: `<svg width="24" height="24" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="2" fill="#2e8bff" stroke="#bfdbfe" stroke-width="2.5"/><rect x="6.5" y="7.5" width="3.5" height="3.5" fill="#07152e"/><rect x="14" y="7.5" width="3.5" height="3.5" fill="#07152e"/><path d="M7 15h10v2H7z" fill="#07152e"/></svg>`
+      icon: `<svg width="46" height="42" viewBox="0 0 36 28"><rect x="2" y="6" width="18" height="16" fill="#2e8bff"/><rect x="6" y="10" width="3" height="3" fill="#081a38"/><rect x="13" y="10" width="3" height="3" fill="#081a38"/><rect x="22" y="4" width="12" height="20" fill="#ef4444"/><line x1="25" y1="10" x2="31" y2="18" stroke="#fff" stroke-width="2"/><line x1="31" y1="10" x2="25" y2="18" stroke="#fff" stroke-width="2"/></svg>`
     },
     {
       id: 'laserRope',
-      name: 'Laser Rope',
+      name: 'LASER ROPE*',
       multi: false,
-      cost: 500,
-      bg: '#06b6d4',
+      cost: 700,
       desc: () => 'Turns your rope into a laser beam that slices every block it touches.',
-      maxDesc: () => 'Unlocked! Rope slices through all cubes.',
-      icon: `<svg width="24" height="24" viewBox="0 0 24 24"><line x1="3" y1="21" x2="21" y2="3" stroke="#67e8f9" stroke-width="6"/><line x1="3" y1="21" x2="21" y2="3" stroke="#ffffff" stroke-width="2.4"/></svg>`
+      maxDesc: () => 'Unlocked! Laser Rope slices all blocks.',
+      icon: `<svg width="44" height="44" viewBox="0 0 28 28"><line x1="4" y1="24" x2="24" y2="4" stroke="#22d3ee" stroke-width="6"/><line x1="4" y1="24" x2="24" y2="4" stroke="#ffffff" stroke-width="2.2"/><rect x="18" y="3" width="7" height="7" fill="none" stroke="#d946ef" stroke-width="2"/></svg>`
     }
+  ];
+
+  const SKIN_DEFS = [
+    { id: 'blue',   name: 'BLUE',   cost: 0,    fill: '#2e8bff', light: '#93c5fd', dark: '#1453b8', face: '#07152e' },
+    { id: 'green',  name: 'GREEN',  cost: 200,  fill: '#22c55e', light: '#86efac', dark: '#14532d', face: '#052e16' },
+    { id: 'yellow', name: 'YELLOW', cost: 600,  fill: '#facc15', light: '#fef08a', dark: '#854d0e', face: '#2b1802' },
+    { id: 'purple', name: 'PURPLE', cost: 1500, fill: '#ec4899', light: '#f9a8d4', dark: '#831843', face: '#2a0518' }
+  ];
+
+  const ROPE_DEFS = [
+    { id: 'cyan',   name: 'CYAN',   cost: 0,    color: '#38bdf8', glow: 'rgba(56,189,248,0.34)' },
+    { id: 'green',  name: 'GREEN',  cost: 250,  color: '#4ade80', glow: 'rgba(74,222,128,0.34)' },
+    { id: 'yellow', name: 'YELLOW', cost: 750,  color: '#facc15', glow: 'rgba(250,204,21,0.34)' },
+    { id: 'red',    name: 'RED',    cost: 1800, color: '#ef4444', glow: 'rgba(239,68,68,0.38)' }
   ];
 
   function loadSave() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
       if (!raw) return structuredClone(DEFAULT_SAVE);
-      const parsed = JSON.parse(raw);
+      const p = JSON.parse(raw);
       return {
-        highScore: Number.isFinite(parsed.highScore) ? Math.max(0, Math.floor(parsed.highScore)) : 0,
-        money: Number.isFinite(parsed.money) ? Math.max(0, Math.floor(parsed.money)) : 0,
+        highScore: Number.isFinite(p.highScore) ? Math.max(0, Math.floor(p.highScore)) : 0,
+        money: Number.isFinite(p.money) ? Math.max(0, Math.floor(p.money)) : 0,
+        level: Number.isFinite(p.level) ? Math.max(1, Math.floor(p.level)) : 1,
+        xp: Number.isFinite(p.xp) ? Math.max(0, Math.floor(p.xp)) : 0,
         upgrades: {
-          hp: Math.min(6, Math.max(0, parsed.upgrades?.hp | 0)),
-          rope: Math.min(5, Math.max(0, parsed.upgrades?.rope | 0)),
-          combo: Math.min(5, Math.max(0, parsed.upgrades?.combo | 0)),
-          bullets: Math.min(5, Math.max(0, parsed.upgrades?.bullets | 0)),
-          greenBoi: Boolean(parsed.upgrades?.greenBoi),
-          moneyBoi: Boolean(parsed.upgrades?.moneyBoi),
-          thicc: Boolean(parsed.upgrades?.thicc),
-          laserRope: Boolean(parsed.upgrades?.laserRope)
+          hp: Math.min(6, Math.max(0, p.upgrades?.hp | 0)),
+          rope: Math.min(5, Math.max(0, p.upgrades?.rope | 0)),
+          combo: Math.min(5, Math.max(0, p.upgrades?.combo | 0)),
+          bullets: Math.min(5, Math.max(0, p.upgrades?.bullets | 0)),
+          greenBoi: Boolean(p.upgrades?.greenBoi),
+          moneyBoi: Boolean(p.upgrades?.moneyBoi),
+          thicc: Boolean(p.upgrades?.thicc),
+          laserRope: Boolean(p.upgrades?.laserRope)
+        },
+        outfits: {
+          skins: Array.isArray(p.outfits?.skins) && p.outfits.skins.includes('blue') ? p.outfits.skins : ['blue'],
+          ropes: Array.isArray(p.outfits?.ropes) && p.outfits.ropes.includes('cyan') ? p.outfits.ropes : ['cyan'],
+          activeSkin: SKIN_DEFS.some(s => s.id === p.outfits?.activeSkin) ? p.outfits.activeSkin : 'blue',
+          activeRope: ROPE_DEFS.some(r => r.id === p.outfits?.activeRope) ? p.outfits.activeRope : 'cyan'
         },
         settings: {
-          pixelated: Boolean(parsed.settings?.pixelated),
-          sfx: parsed.settings?.sfx !== undefined ? Boolean(parsed.settings.sfx) : true,
-          shake: parsed.settings?.shake !== undefined ? Boolean(parsed.settings.shake) : true
+          pixelated: p.settings?.pixelated !== undefined ? Boolean(p.settings.pixelated) : true,
+          sfx: p.settings?.sfx !== undefined ? Boolean(p.settings.sfx) : true,
+          music: p.settings?.music !== undefined ? Boolean(p.settings.music) : true,
+          shake: p.settings?.shake !== undefined ? Boolean(p.settings.shake) : true,
+          evenWorse: Boolean(p.settings?.evenWorse)
         }
       };
     } catch {
@@ -1176,60 +1310,59 @@
   let save = loadSave();
 
   function persistSave() {
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(save));
-    } catch {
-      // Storage may be unavailable in strict private sandboxes
-    }
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch {}
   }
 
-  // Upgrade helpers
+  const getSkin = () => SKIN_DEFS.find(s => s.id === save.outfits.activeSkin) || SKIN_DEFS[0];
+  const getRopeStyle = () => ROPE_DEFS.find(r => r.id === save.outfits.activeRope) || ROPE_DEFS[0];
   const getMaxHp = () => 2 + save.upgrades.hp;
   const getMaxRopeRange = () => 365 + save.upgrades.rope * 72;
   const getMaxCombo = () => 5 + save.upgrades.combo * 3;
   const getComboDuration = () => 2.6 + save.upgrades.combo * 0.6;
   const getPlayerBaseSize = () => (save.upgrades.thicc ? 58 : 38);
+  const xpNeededForLevel = (lv) => 120 + (lv - 1) * 75;
 
   // =========================================================================
-  // 2. WEB AUDIO SYNTHESIZER (Zero External Assets)
+  // 2. WEB AUDIO SYNTHESIZER (SFX + Looping Arcade Music!)
   // =========================================================================
   const AudioFX = (() => {
     let ctx = null;
     let noiseBuffer = null;
     let lastLaserAt = 0;
     let lastBreakAt = 0;
+    let musicTimer = null;
+    let musicStep = 0;
 
-    function ensure() {
-      if (!save.settings.sfx) return null;
+    function getCtx() {
       if (!ctx) {
         const AC = window.AudioContext || window.webkitAudioContext;
         if (!AC) return null;
         ctx = new AC();
-        // Pre-build short white noise buffer for crunches/explosions
-        const sampleRate = ctx.sampleRate;
-        const length = Math.floor(sampleRate * 0.45);
-        noiseBuffer = ctx.createBuffer(1, length, sampleRate);
-        const data = noiseBuffer.getChannelData(0);
-        for (let i = 0; i < length; i++) {
-          data[i] = Math.random() * 2 - 1;
-        }
+        const len = Math.floor(ctx.sampleRate * 0.45);
+        noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+        const d = noiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
       }
-      if (ctx.state === 'suspended') {
-        ctx.resume().catch(() => {});
-      }
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
       return ctx;
     }
 
-    function tone(type, startFreq, endFreq, dur, vol, delay = 0) {
-      const c = ensure();
+    function ensureSfx() {
+      if (!save.settings.sfx) return null;
+      return getCtx();
+    }
+
+    function tone(type, startFreq, endFreq, dur, vol, delay = 0, ignoreMod = false) {
+      const c = ensureSfx();
       if (!c) return;
+      const modMult = !ignoreMod && save.settings.evenWorse ? 0.88 : 1.0;
       const now = c.currentTime + delay;
       const osc = c.createOscillator();
       const gain = c.createGain();
       osc.type = type;
-      osc.frequency.setValueAtTime(Math.max(40, startFreq), now);
+      osc.frequency.setValueAtTime(Math.max(40, startFreq * modMult), now);
       if (endFreq !== startFreq) {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + dur);
+        osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq * modMult), now + dur);
       }
       gain.gain.setValueAtTime(0.0001, now);
       gain.gain.linearRampToValueAtTime(vol, now + 0.008);
@@ -1240,7 +1373,7 @@
     }
 
     function noise(dur, vol, filterFreq = 900, filterType = 'lowpass', delay = 0) {
-      const c = ensure();
+      const c = ensureSfx();
       if (!c || !noiseBuffer) return;
       const now = c.currentTime + delay;
       const src = c.createBufferSource();
@@ -1257,8 +1390,59 @@
       src.stop(now + dur + 0.02);
     }
 
+    // Minimalist goofy looping synth beat (Dani vibe!)
+    const bassSeq = [110, 0, 110, 130.8, 98, 0, 98, 123.5, 87.3, 0, 87.3, 110, 98, 110, 130.8, 0];
+    const leadSeq = [440, 0, 523.2, 0, 392, 440, 0, 329.6, 349.2, 0, 440, 0, 392, 0, 329.6, 293.7];
+
+    function musicTick() {
+      if (!save.settings.music || !ctx || ctx.state !== 'running') return;
+      const now = ctx.currentTime;
+      const isCursed = save.settings.evenWorse;
+      const volScale = gameState === STATE.PLAYING ? 1.0 : 0.45;
+      const step = musicStep % 16;
+      musicStep++;
+
+      const bass = bassSeq[step];
+      if (bass > 0) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = isCursed ? 'sawtooth' : 'triangle';
+        osc.frequency.setValueAtTime(isCursed ? bass * 0.94 : bass, now);
+        g.gain.setValueAtTime(0.032 * volScale, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.16);
+      }
+
+      const lead = leadSeq[step];
+      if (lead > 0) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(isCursed ? lead * (step % 2 ? 1.03 : 0.92) : lead, now);
+        g.gain.setValueAtTime(0.011 * volScale, now);
+        g.gain.exponentialRampToValueAtTime(0.0001, now + 0.11);
+        osc.connect(g).connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+    }
+
+    function syncMusic() {
+      if (musicTimer) { clearInterval(musicTimer); musicTimer = null; }
+      if (save.settings.music) {
+        const tempoMs = save.settings.evenWorse ? 148 : 185;
+        musicTimer = setInterval(musicTick, tempoMs);
+      }
+    }
+
     return {
-      unlock: ensure,
+      unlock() {
+        getCtx();
+        syncMusic();
+      },
+      syncMusic,
       grapple(isLaser) {
         if (isLaser) {
           tone('sawtooth', 780, 260, 0.11, 0.09);
@@ -1268,8 +1452,11 @@
           noise(0.05, 0.06, 2200, 'bandpass');
         }
       },
-      release() {
-        tone('sine', 340, 210, 0.055, 0.05);
+      release() { tone('sine', 340, 210, 0.055, 0.05); },
+      swingCombo(level = 1) {
+        const base = 360 + Math.min(level, 14) * 42;
+        tone('triangle', base, base * 1.32, 0.085, 0.075);
+        if (level >= 4) tone('sine', base * 1.5, base * 1.78, 0.1, 0.05, 0.035);
       },
       shatter(comboLevel = 1) {
         const now = performance.now();
@@ -1293,12 +1480,14 @@
         lastLaserAt = now;
         tone('sawtooth', 1350, 460, 0.07, 0.07);
       },
-      bullet() {
-        tone('square', 640, 310, 0.05, 0.04);
-      },
+      bullet() { tone('square', 640, 310, 0.05, 0.04); },
       hurt() {
         tone('sawtooth', 220, 75, 0.22, 0.17);
         noise(0.18, 0.2, 520, 'lowpass');
+      },
+      lavaBurn() {
+        noise(0.24, 0.22, 1050, 'bandpass');
+        tone('sawtooth', 190, 90, 0.16, 0.12);
       },
       thiccSmash() {
         tone('square', 170, 95, 0.12, 0.12);
@@ -1310,21 +1499,22 @@
         tone('square', 220, 70, 0.34, 0.12, 0.14);
       },
       buy() {
-        tone('square', 523, 523, 0.06, 0.075, 0);
-        tone('square', 659, 659, 0.06, 0.075, 0.055);
-        tone('square', 784, 1046, 0.15, 0.085, 0.11);
+        tone('square', 523, 523, 0.06, 0.075, 0, true);
+        tone('square', 659, 659, 0.06, 0.075, 0.055, true);
+        tone('square', 784, 1046, 0.15, 0.085, 0.11, true);
       },
-      deny() {
-        tone('square', 190, 130, 0.1, 0.07);
+      levelUp() {
+        tone('square', 440, 440, 0.08, 0.08, 0, true);
+        tone('square', 554, 554, 0.08, 0.08, 0.07, true);
+        tone('square', 659, 880, 0.22, 0.09, 0.14, true);
       },
-      click() {
-        tone('triangle', 520, 400, 0.035, 0.055);
-      }
+      deny() { tone('square', 190, 130, 0.1, 0.07, true); },
+      click() { tone('triangle', 520, 400, 0.035, 0.055, true); }
     };
   })();
 
   // =========================================================================
-  // 3. CANVAS & PIXELATED RENDERER SETUP
+  // 3. CANVAS & FAST/GOOD RENDERER
   // =========================================================================
   const canvas = document.getElementById('gameCanvas');
   const ctx = canvas.getContext('2d');
@@ -1334,21 +1524,18 @@
   let viewW = window.innerWidth;
   let viewH = window.innerHeight;
   let dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const PIXEL_SCALE = 0.34;
+  const PIXEL_SCALE = 0.42;
 
   function resizeCanvas() {
     viewW = Math.max(320, window.innerWidth);
     viewH = Math.max(320, window.innerHeight);
     dpr = Math.min(window.devicePixelRatio || 1, 2);
-
     canvas.width = Math.floor(viewW * dpr);
     canvas.height = Math.floor(viewH * dpr);
     canvas.style.width = `${viewW}px`;
     canvas.style.height = `${viewH}px`;
-
-    lowCanvas.width = Math.max(120, Math.floor(viewW * PIXEL_SCALE));
-    lowCanvas.height = Math.max(120, Math.floor(viewH * PIXEL_SCALE));
-
+    lowCanvas.width = Math.max(160, Math.floor(viewW * PIXEL_SCALE));
+    lowCanvas.height = Math.max(140, Math.floor(viewH * PIXEL_SCALE));
     canvas.classList.toggle('pixelated', save.settings.pixelated);
   }
   window.addEventListener('resize', resizeCanvas);
@@ -1360,9 +1547,10 @@
   const elHud = document.getElementById('hud');
   const elHpBar = document.getElementById('hpBar');
   const elHpLabel = document.getElementById('hpLabel');
+  const elHudModTag = document.getElementById('hudModTag');
   const elHudScore = document.getElementById('hudScore');
-  const elHudHeight = document.getElementById('hudHeight');
   const elHudMoney = document.getElementById('hudMoney');
+  const elHudLevel = document.getElementById('hudLevel');
   const elComboWrap = document.getElementById('comboWrap');
   const elComboText = document.getElementById('comboText');
   const elComboFill = document.getElementById('comboFill');
@@ -1371,27 +1559,53 @@
 
   const elTitle = document.getElementById('titleScreen');
   const elTitleBest = document.getElementById('titleBest');
+  const elTitleLevel = document.getElementById('titleLevel');
   const elTitleMoney = document.getElementById('titleMoney');
+  const elBtnToggleModTitle = document.getElementById('btnToggleModTitle');
+  const elTitleToast = document.getElementById('titleToast');
 
   const elShop = document.getElementById('shopScreen');
   const elShopMoney = document.getElementById('shopMoney');
   const elShopGrid = document.getElementById('shopGrid');
+  const elShopDesc = document.getElementById('shopDesc');
+
+  const elOutfit = document.getElementById('outfitScreen');
+  const elOutfitMoney = document.getElementById('outfitMoney');
+  const elOutfitGrid = document.getElementById('outfitGrid');
+  const elOutfitDesc = document.getElementById('outfitDesc');
 
   const elSettings = document.getElementById('settingsScreen');
-  const elTogPixel = document.getElementById('togPixel');
-  const elTogSfx = document.getElementById('togSfx');
-  const elTogShake = document.getElementById('togShake');
+  const elOptGfxFast = document.getElementById('optGfxFast');
+  const elOptGfxGood = document.getElementById('optGfxGood');
+  const elOptSfxOff = document.getElementById('optSfxOff');
+  const elOptSfxOn = document.getElementById('optSfxOn');
+  const elOptMusOff = document.getElementById('optMusOff');
+  const elOptMusOn = document.getElementById('optMusOn');
+  const elOptShakeOff = document.getElementById('optShakeOff');
+  const elOptShakeOn = document.getElementById('optShakeOn');
+  const elOptModOff = document.getElementById('optModOff');
+  const elOptModOn = document.getElementById('optModOn');
   const elBtnResetSave = document.getElementById('btnResetSave');
 
   const elPause = document.getElementById('pauseScreen');
 
   const elGameOver = document.getElementById('gameOverScreen');
+  const elGoLeftStats = document.getElementById('goLeftStats');
   const elGoReason = document.getElementById('goReason');
-  const elGoNewBest = document.getElementById('goNewBest');
-  const elGoScore = document.getElementById('goScore');
   const elGoBest = document.getElementById('goBest');
-  const elGoEarned = document.getElementById('goEarned');
+  const elGoNewBest = document.getElementById('goNewBest');
+  const elGoXpGain = document.getElementById('goXpGain');
+  const elGoLevelText = document.getElementById('goLevelText');
+  const elGoXpFill = document.getElementById('goXpFill');
+  const elGoMoney = document.getElementById('goMoney');
   const elGoBreakdown = document.getElementById('goBreakdown');
+  const elBtnWatchAd = document.getElementById('btnWatchAd');
+  const elWatchAdSub = document.getElementById('watchAdSub');
+
+  const elAdScreen = document.getElementById('adScreen');
+  const elAdTimer = document.getElementById('adTimer');
+  const elAdCopy = document.getElementById('adCopy');
+  const elBtnAdClaim = document.getElementById('btnAdClaim');
 
   // =========================================================================
   // 5. GAME STATE & ENTITIES
@@ -1404,66 +1618,91 @@
   };
 
   let gameState = STATE.TITLE;
-  let returnOverlay = 'title'; // Where Shop/Settings goes back to
+  let returnOverlay = 'title';
   let resetConfirmArmed = false;
   let resetConfirmTimer = 0;
+  let toastTimer = 0;
+  let adClaimedThisDeath = false;
+  let adInterval = null;
 
-  // World & camera
-  const CHUNK_SIZE = 320;
+  // World & camera (spacious arena!)
+  const CHUNK_SIZE = 460;
+  const MIN_BLOCK_SPACING = 195;
   let timeElapsed = 0;
   let hitStopTimer = 0;
   let shakeMag = 0;
   let damageFlash = 0;
   let moneyFlash = 0;
+  let lavaBurnTimer = 0;
   let sizzleTimer = 0;
 
-  let cam = { x: 0, y: 0, zoom: 1 };
-  let lavaY = 260;
+  let cam = { x: 0, y: 0, zoom: 1, roll: 0 };
+  const FIXED_LAVA_Y = 280;
+  let lavaY = FIXED_LAVA_Y;
   let startY = 0;
-  let runActive = false; // Freezes lava until player's first grapple!
+  let runActive = false;
   let peakAltitude = 0;
+  let distanceMeters = 0;
 
   let score = 0;
+  let runKills = 0;
   let runCashFromCubes = 0;
   let combo = 0;
   let comboTimer = 0;
   let comboPulse = 0;
 
-  // Entities
+  // Swing Momentum Combo State
+  let swingCombo = 0;
+  let bestSwingCombo = 0;
+  let swingWindowTimer = 0;
+  let pendingSwingRelease = false;
+  let lastAnchorBlockId = -1;
+  let swingPeakSpeed = 0;
+  let swingArcAngle = 0;
+  let lastRopeAngle = 0;
+  let hasRopeAngle = false;
+  let lowSpeedTimer = 0;
+
   let player = createPlayer();
   let blocks = [];
   let generatedChunks = new Set();
   let nextBlockId = 1;
+  let lastSpawnType = 'normal';
+  let redCooldown = 0;
   let particles = [];
   let bullets = [];
   let floatTexts = [];
   let trail = [];
-  let bgSquares = [];
-  let lavaBubbles = [];
+  let dustSpecks = [];
+  let bayBeacons = [];
 
-  // Grapple state (Unity SpringJoint2D-style elastic pull)
+  // Authentic projectile-fired pendulum grapple state
   let rope = {
-    active: false,
+    state: 'idle',   // 'idle' | 'firing' | 'attached' | 'retracting'
+    active: false,   // true while attached (kept synced for UI/blocks/laser checks)
     blockId: -1,
-    x: 0,
+    x: 0,            // Current world impact / hook tip position
     y: 0,
+    prevX: 0,
+    prevY: 0,
+    vx: 0,
+    vy: 0,
+    offsetX: 0,      // Local impact offset on attached block (unrotated)
+    offsetY: 0,
+    length: 180,     // Fixed rope length from player to impact point (pendulum radius)
+    tension: 0,      // 0 = slack, 1 = high taut swing load
     latchTime: 0,
     twang: 0
   };
   let aimTarget = null;
   let bulletCooldown = 0.5;
   let demoSwitchTimer = 0;
-  let lastGrappleAt = -10;
-
-  // Launch pad beneath start
   let launchPad = null;
 
-  // Input state
+  // One-button left/right pointer & touch input state (NO keyboard controls)
   let pointerDown = false;
-  let spaceDown = false;
-  let pointerScreenX = viewW * 0.5;
-  let pointerScreenY = viewH * 0.35;
-  let hasPointer = false;
+  let activeTouchId = null;
+  let hoverSide = 0; // -1 = left half, 1 = right half, 0 = unset
 
   function createPlayer(isDemo = false) {
     const size = isDemo ? 38 : getPlayerBaseSize();
@@ -1478,7 +1717,7 @@
       invuln: 0,
       impactStretch: 0,
       tilt: 0,
-      faceMood: 'happy', // 'happy' | 'grapple' | 'hurt' | 'panic'
+      faceMood: 'happy',
       moodTimer: 0,
       blinkTimer: 2.2,
       lookX: 0,
@@ -1487,45 +1726,51 @@
     };
   }
 
-  function initBgSquares() {
-    bgSquares = [];
-    for (let i = 0; i < 38; i++) {
-      bgSquares.push({
-        x: Math.random() * 2000 - 1000,
+  function initDustSpecks() {
+    dustSpecks = [];
+    for (let i = 0; i < 65; i++) {
+      dustSpecks.push({
+        x: Math.random() * 2200 - 1100,
         y: Math.random() * 1400 - 700,
-        size: 18 + Math.random() * 76,
-        rot: Math.random() * Math.PI,
-        rotSpeed: (Math.random() - 0.5) * 0.25,
-        parallax: 0.14 + Math.random() * 0.28,
-        alpha: 0.024 + Math.random() * 0.04,
+        size: 2 + Math.random() * 2.5,
+        parallax: 0.1 + Math.random() * 0.28,
+        alpha: 0.16 + Math.random() * 0.3,
         driftX: (Math.random() - 0.5) * 14,
-        driftY: -6 - Math.random() * 18
+        driftY: -5 - Math.random() * 16
       });
     }
-    lavaBubbles = [];
-    for (let i = 0; i < 20; i++) {
-      lavaBubbles.push({
-        offset: Math.random() * 2000,
-        speed: 0.4 + Math.random() * 0.9,
+    bayBeacons = [];
+    for (let i = 0; i < 14; i++) {
+      bayBeacons.push({
+        x: i * 320 + Math.random() * 140,
+        y: Math.random() * 1100,
+        color: i % 3 === 0 ? '#22d3ee' : (i % 3 === 1 ? '#d946ef' : '#f59e0b'),
         phase: Math.random() * Math.PI * 2,
-        size: 6 + Math.random() * 12
+        len: 46 + Math.random() * 70
       });
     }
   }
-  initBgSquares();
+  initDustSpecks();
 
   // =========================================================================
-  // 6. WORLD GENERATION
+  // 6. WORLD GENERATION (supports Even Worse Game mod!)
   // =========================================================================
   function spawnBlock(x, y, type, size) {
+    const cursed = save.settings.evenWorse && gameState !== STATE.TITLE;
     blocks.push({
       id: nextBlockId++,
       x,
       y,
+      baseX: x,
+      baseY: y,
       size: size || (42 + Math.floor(Math.random() * 16)),
       type, // 'normal' | 'red' | 'green' | 'money'
       pulse: Math.random() * Math.PI * 2,
-      hitFlash: 0,
+      driftPhase: Math.random() * Math.PI * 2,
+      driftAmp: cursed ? (18 + Math.random() * 34) : 0,
+      driftSpeed: cursed ? (1.2 + Math.random() * 1.9) : 0,
+      rot: 0,
+      rotSpeed: cursed ? (Math.random() - 0.5) * 2.4 : 0,
       dead: false
     });
   }
@@ -1533,30 +1778,49 @@
   function chooseBlockType(worldY, isDemo) {
     if (isDemo) {
       const r = Math.random();
-      if (r < 0.11) return 'green';
-      if (r < 0.19) return 'money';
+      if (r < 0.17) return 'green';
+      if (r < 0.31) return 'money';
+      if (r < 0.39 && redCooldown <= 0) { redCooldown = 3; return 'red'; }
+      redCooldown = Math.max(0, redCooldown - 1);
       return 'normal';
     }
+
     const altitude = Math.max(0, startY - worldY);
-    const diff = Math.min(1, altitude / 5200);
+    const diff = Math.min(1, altitude / 6000);
+    const cursed = save.settings.evenWorse;
     const r = Math.random();
 
-    const moneyChance = save.upgrades.moneyBoi ? 0.105 : 0;
-    const greenChance = save.upgrades.greenBoi ? 0.125 : 0;
-    const redChance = altitude < 420 ? 0.06 : 0.11 + diff * 0.16;
+    // Always spawn ALL 4 cube types from run 1! Shop upgrades boost Green/Money odds & power.
+    const moneyChance = save.upgrades.moneyBoi ? 0.19 : 0.12;
+    const greenChance = save.upgrades.greenBoi ? 0.21 : 0.14;
+    // Significantly reduced Red Cube spawn rate + anti-cluster cooldown!
+    const rawRed = altitude < 650 ? (cursed ? 0.11 : 0.04) : (cursed ? 0.13 + diff * 0.08 : 0.065 + diff * 0.055);
+    const redChance = redCooldown > 0 ? 0 : rawRed;
 
-    if (r < moneyChance) return 'money';
-    if (r < moneyChance + greenChance) return 'green';
-    if (r < moneyChance + greenChance + redChance) return 'red';
-    return 'normal';
+    let picked = 'normal';
+    if (r < moneyChance) picked = 'money';
+    else if (r < moneyChance + greenChance) picked = 'green';
+    else if (r < moneyChance + greenChance + redChance) picked = 'red';
+    else picked = 'normal';
+
+    // Avoid spawning identical special cubes right back-to-back for richer variety
+    if (picked !== 'normal' && picked === lastSpawnType && Math.random() < 0.65) {
+      picked = 'normal';
+    }
+
+    if (picked === 'red') redCooldown = cursed ? 2 : 4;
+    else redCooldown = Math.max(0, redCooldown - 1);
+
+    lastSpawnType = picked;
+    return picked;
   }
 
   function ensureChunksAround(isDemo = false) {
     const invZoom = 1 / Math.max(0.7, cam.zoom || 1);
-    const minX = Math.floor((cam.x - viewW * 0.98 * invZoom) / CHUNK_SIZE);
-    const maxX = Math.floor((cam.x + viewW * 1.18 * invZoom) / CHUNK_SIZE);
-    const minY = Math.floor((cam.y - viewH * 1.2 * invZoom) / CHUNK_SIZE);
-    const maxY = Math.floor(Math.min(lavaY + 140, startY + 80) / CHUNK_SIZE);
+    const minX = Math.floor((cam.x - viewW * 1.05 * invZoom) / CHUNK_SIZE);
+    const maxX = Math.floor((cam.x + viewW * 1.25 * invZoom) / CHUNK_SIZE);
+    const minY = Math.floor((cam.y - viewH * 1.25 * invZoom) / CHUNK_SIZE);
+    const maxY = Math.floor((lavaY - 60) / CHUNK_SIZE);
 
     for (let cy = minY; cy <= maxY; cy++) {
       for (let cx = minX; cx <= maxX; cx++) {
@@ -1564,29 +1828,28 @@
         if (generatedChunks.has(key)) continue;
         generatedChunks.add(key);
 
-        // Keep immediate start spawn pocket tidy with our handcrafted opener
         const chunkCenterX = (cx + 0.5) * CHUNK_SIZE;
         const chunkCenterY = (cy + 0.5) * CHUNK_SIZE;
-        if (Math.hypot(chunkCenterX, chunkCenterY + 60) < 230) continue;
+        if (Math.hypot(chunkCenterX, chunkCenterY + 120) < 260) continue;
 
-        const count = 2 + (Math.random() < 0.72 ? 1 : 0) + (Math.random() < 0.25 ? 1 : 0);
+        // Spacious layout: 1 guaranteed cube per large chunk + 48% chance for a 2nd well-spaced cube
+        const count = 1 + (Math.random() < 0.48 ? 1 : 0);
         for (let i = 0; i < count; i++) {
-          for (let tries = 0; tries < 6; tries++) {
-            const bx = cx * CHUNK_SIZE + 34 + Math.random() * (CHUNK_SIZE - 68);
-            const by = cy * CHUNK_SIZE + 34 + Math.random() * (CHUNK_SIZE - 68);
-            if (by > startY + 65) continue;
+          for (let tries = 0; tries < 8; tries++) {
+            const pad = 64;
+            const bx = cx * CHUNK_SIZE + pad + Math.random() * (CHUNK_SIZE - pad * 2);
+            const by = cy * CHUNK_SIZE + pad + Math.random() * (CHUNK_SIZE - pad * 2);
+            if (by > lavaY - 105) continue;
 
-            // Avoid overlapping existing blocks
             let clear = true;
             for (let j = 0; j < blocks.length; j++) {
               const ob = blocks[j];
-              if (Math.abs(ob.x - bx) < 104 && Math.abs(ob.y - by) < 104) {
+              if (Math.hypot(ob.x - bx, ob.y - by) < MIN_BLOCK_SPACING) {
                 clear = false;
                 break;
               }
             }
             if (!clear) continue;
-
             spawnBlock(bx, by, chooseBlockType(by, isDemo));
             break;
           }
@@ -1594,9 +1857,8 @@
       }
     }
 
-    // Cleanup far-away blocks to keep performance buttery forever
-    const cullBottom = lavaY + 460;
-    const cullDistX = viewW * 2.1;
+    const cullBottom = lavaY + 520;
+    const cullDistX = viewW * 2.25;
     const keepBlocks = [];
     for (let i = 0; i < blocks.length; i++) {
       const b = blocks[i];
@@ -1606,9 +1868,8 @@
     }
     blocks = keepBlocks;
 
-    // Recycle old chunk keys far below lava so memory never grows unbounded
-    if (generatedChunks.size > 420) {
-      const maxChunkY = Math.floor((lavaY + 640) / CHUNK_SIZE);
+    if (generatedChunks.size > 360) {
+      const maxChunkY = Math.floor((lavaY + 720) / CHUNK_SIZE);
       for (const key of generatedChunks) {
         const comma = key.indexOf(',');
         const cx = parseInt(key.slice(0, comma), 10);
@@ -1628,46 +1889,64 @@
     floatTexts = [];
     trail = [];
     nextBlockId = 1;
+    lastSpawnType = 'normal';
+    redCooldown = 2;
 
     player = createPlayer(isDemo);
     startY = 0;
     cam.x = 0;
-    cam.y = -110;
+    cam.y = -130;
     cam.zoom = 1;
-    lavaY = isDemo ? 260 : 250;
+    cam.roll = 0;
+    lavaY = FIXED_LAVA_Y;
     runActive = isDemo;
     peakAltitude = 0;
+    distanceMeters = 0;
     score = 0;
+    runKills = 0;
     runCashFromCubes = 0;
     combo = 0;
     comboTimer = 0;
     comboPulse = 0;
+    swingCombo = 0;
+    bestSwingCombo = 0;
+    swingWindowTimer = 0;
+    pendingSwingRelease = false;
+    lastAnchorBlockId = -1;
+    swingPeakSpeed = 0;
+    swingArcAngle = 0;
+    lastRopeAngle = 0;
+    hasRopeAngle = false;
+    lowSpeedTimer = 0;
     hitStopTimer = 0;
     shakeMag = 0;
     damageFlash = 0;
     moneyFlash = 0;
+    lavaBurnTimer = 0;
     sizzleTimer = 0;
     bulletCooldown = 0.65;
     demoSwitchTimer = 0;
-    lastGrappleAt = -10;
+    rope.state = 'idle';
     rope.active = false;
     rope.blockId = -1;
     rope.latchTime = 0;
     rope.twang = 0;
+    rope.tension = 0;
     aimTarget = null;
     pointerDown = false;
-    spaceDown = false;
+    activeTouchId = null;
+    hoverSide = 0;
+    adClaimedThisDeath = false;
 
-    launchPad = isDemo ? null : { x: 0, y: player.size * 0.5 + 14, w: 120, h: 16 };
+    launchPad = isDemo ? null : { x: 0, y: player.size * 0.5 + 14, w: 120, h: 14 };
 
-    // Handcrafted starter arc so the very first click always connects cleanly!
+    // Spacious balanced opener with clear reachable tiles on both LEFT and RIGHT halves!
     const starterBlocks = [
-      { x: 0, y: -185, type: 'normal', size: 48 },
-      { x: -165, y: -135, type: 'normal', size: 46 },
-      { x: 165, y: -140, type: 'normal', size: 46 },
-      { x: 95, y: -325, type: 'normal', size: 48 },
-      { x: -115, y: -355, type: save.upgrades.moneyBoi ? 'money' : 'normal', size: 48 },
-      { x: 255, y: -290, type: save.upgrades.greenBoi ? 'green' : 'normal', size: 46 }
+      { x: 185,  y: -170, type: 'normal', size: 50 },
+      { x: -185, y: -175, type: 'green',  size: 48 },
+      { x: 35,   y: -360, type: 'money',  size: 48 },
+      { x: 375,  y: -275, type: 'money',  size: 48 },
+      { x: -375, y: -270, type: 'normal', size: 48 }
     ];
     for (const sb of starterBlocks) {
       spawnBlock(sb.x, sb.y, sb.type, sb.size);
@@ -1676,167 +1955,205 @@
     ensureChunksAround(isDemo);
 
     if (isDemo) {
-      player.vx = 180;
-      player.vy = -380;
+      player.vx = 230;
+      player.vy = -390;
     }
   }
 
   // =========================================================================
-  // 7. GRAPPLE & COMBAT HELPERS
+  // 7. ONE-BUTTON DIRECTIONAL GRAPPLE, SWING COMBO & COMBAT
   // =========================================================================
-  function getPointerWorld() {
-    const invZoom = 1 / Math.max(0.7, cam.zoom || 1);
-    return {
-      x: cam.x + (pointerScreenX - viewW * 0.5) * invZoom,
-      y: cam.y + (pointerScreenY - viewH * 0.5) * invZoom
-    };
+  function getSwingComboWindow() {
+    return 1.7 + save.upgrades.combo * 0.25;
   }
 
-  function findBestTarget(useCursor, isDemo = false) {
-    const range = isDemo ? 430 : getMaxRopeRange();
-    const ptr = useCursor && hasPointer ? getPointerWorld() : null;
-    const travelSign = Math.abs(player.vx) > 95 ? Math.sign(player.vx) : 0;
-    let best = null;
-    let bestScore = Infinity;
+  function resetSwingCombo() {
+    swingCombo = 0;
+    swingWindowTimer = 0;
+    pendingSwingRelease = false;
+    lowSpeedTimer = 0;
+    hasRopeAngle = false;
+    swingArcAngle = 0;
+    swingPeakSpeed = 0;
+  }
 
-    for (let i = 0; i < blocks.length; i++) {
-      const b = blocks[i];
-      if (b.dead) continue;
-      if (b.y > lavaY - 12) continue;
+  // Selects the nearest reachable suitable tile in the chosen half (-1 left, 1 right)
+  function findBestTarget(side, isDemo = false) {
+    const dir = side < 0 ? -1 : 1;
+    const range = (isDemo ? 480 : getMaxRopeRange()) + 40;
 
-      const dPlayer = Math.hypot(b.x - player.x, b.y - player.y);
-      if (dPlayer > range || dPlayer < player.size * 0.5) continue;
+    function scan(allowOverheadMargin) {
+      let best = null;
+      let bestScore = Infinity;
 
-      const isHazard = b.type === 'red' && !save.upgrades.thicc;
-      if (isDemo && isHazard) continue;
+      for (let i = 0; i < blocks.length; i++) {
+        const b = blocks[i];
+        if (b.dead) continue;
+        if (b.y > lavaY - 12) continue;
 
-      const isAbove = b.y < player.y + 20;
-      const isAhead = travelSign !== 0 && Math.sign(b.x - player.x) === travelSign;
-      let scoreVal = dPlayer;
-
-      if (ptr) {
-        const dPtr = Math.hypot(b.x - ptr.x, b.y - ptr.y);
-        // Deliberate direct tap/click on a cube always locks immediately
-        if (dPtr < b.size * 1.15 && (!isHazard || dPtr < b.size * 0.65)) {
-          scoreVal = dPtr - 1500;
+        const relX = b.x - player.x;
+        if (allowOverheadMargin) {
+          if (relX * dir < -42) continue;
         } else {
-          // Prioritize closest valid cube to cursor/finger, favoring upward & ahead anchors
-          scoreVal = dPtr * 0.78 + dPlayer * 0.24;
-          if (isAbove) scoreVal -= 65;
-          else if (b.y > player.y + 65) scoreVal += 240;
-          if (isAhead) scoreVal -= 42;
-          if (isHazard) scoreVal += 5000;
+          if (relX * dir <= 10) continue;
         }
-      } else {
-        // Space / Demo: strongly prioritize cubes above & slightly ahead of player
-        if (isAbove) scoreVal -= 85;
-        else scoreVal += 360;
-        if (isAhead && !isDemo) scoreVal -= 55;
-        if (isDemo) {
-          if (b.y > player.y - 30) scoreVal += 500;
-          scoreVal += Math.abs(b.x - (player.x + Math.sin(timeElapsed * 0.55) * 160)) * 0.35;
-        }
-        if (isHazard) scoreVal += 5000;
-      }
 
-      if (scoreVal < bestScore) {
-        bestScore = scoreVal;
-        best = b;
+        const dPlayer = Math.hypot(relX, b.y - player.y);
+        if (dPlayer > range || dPlayer < player.size * 0.55) continue;
+
+        const isHazard = b.type === 'red' && !save.upgrades.thicc;
+        if (isDemo && isHazard) continue;
+
+        // Distance is strictly dominant so we pick the nearest reachable tile in that direction
+        let scoreVal = dPlayer;
+        // Mild preference against tiles sitting far below the player so swings stay airborne above lava
+        if (b.y > player.y + 55) scoreVal += 165;
+        // Avoid auto-selecting hazardous red cubes when a safe reachable tile exists
+        if (isHazard) scoreVal += 4500;
+        // During an active swing window, prefer chaining onto a fresh tile over re-grabbing the one just released
+        if (!isDemo && pendingSwingRelease && b.id === lastAnchorBlockId) scoreVal += 240;
+        // In demo mode, keep background swinging graceful & varied
+        if (isDemo && b.y > player.y - 30) scoreVal += 280;
+
+        if (scoreVal < bestScore) {
+          bestScore = scoreVal;
+          best = b;
+        }
       }
+      return best;
     }
-    return best;
+
+    return scan(false) || scan(true);
   }
 
-  function tryGrapple(useCursor, isDemo = false) {
-    const target = findBestTarget(useCursor, isDemo);
-    if (!target) return false;
+  function tryGrapple(side, isDemo = false) {
+    const dir = side < 0 ? -1 : 1;
+    const target = findBestTarget(dir, isDemo);
+    let aimX = dir * 0.72;
+    let aimY = -0.69;
 
-    const nowSec = timeElapsed;
-    const sinceLast = nowSec - lastGrappleAt;
-    lastGrappleAt = nowSec;
+    if (target) {
+      aimX = target.x - player.x;
+      aimY = target.y - player.y;
+    }
 
-    rope.active = true;
-    rope.blockId = target.id;
-    rope.x = target.x;
-    rope.y = target.y;
+    const len = Math.hypot(aimX, aimY);
+    if (len < 6) return false;
+    const nx = aimX / len;
+    const ny = aimY / len;
+
+    // Fire physical grapple hook projectile! (No instant teleport or magnet pull!)
+    const projSpeed = isDemo ? 2350 : 2500;
+    rope.state = 'firing';
+    rope.active = false;
+    rope.blockId = -1;
+    rope.x = player.x + nx * (player.size * 0.35);
+    rope.y = player.y + ny * (player.size * 0.35);
+    rope.prevX = rope.x;
+    rope.prevY = rope.y;
+    rope.vx = nx * projSpeed;
+    rope.vy = ny * projSpeed;
     rope.latchTime = 0;
-    rope.twang = 1;
+    rope.tension = 0;
+    rope.twang = 0;
+    hasRopeAngle = false;
+    swingArcAngle = 0;
+    swingPeakSpeed = Math.hypot(player.vx, player.vy);
 
-    const dx = target.x - player.x;
-    const dy = target.y - player.y;
-    const dist = Math.max(1, Math.hypot(dx, dy));
-    const nx = dx / dist;
-    const ny = dy / dist;
-
-    // Instant rapid-click hover & directional snap impulse!
-    // Allows rapid clicking to pulse upward & toward target to stay airborne and weave between red cubes.
-    const isRapid = sinceLast < 0.36;
-    const targetPulse = isRapid ? 215 : 265;
-    player.vx += nx * targetPulse;
-    player.vy += ny * targetPulse;
-
-    if (player.vy > 110) {
-      // Arrest downward fall crisply on tap so players can always save themselves mid-air
-      player.vy = Math.min(player.vy * 0.48 - 175, -90);
-    } else {
-      // Subtle upward hover lift pulse (slightly softer on ultra-fast spam)
-      player.vy -= isRapid ? 95 : 135;
-    }
-
-    // Gentle tangential trim on rapid-click so weaving between red cubes feels surgical
-    if (isRapid && !isDemo) {
-      const tx = -ny;
-      const ty = nx;
-      const tangVel = player.vx * tx + player.vy * ty;
-      player.vx -= tx * tangVel * 0.16;
-      player.vy -= ty * tangVel * 0.16;
-    }
-
-    clampPlayerSpeed();
-    player.impactStretch = 0.24;
     player.faceMood = 'grapple';
-    player.moodTimer = 0.26;
+    player.moodTimer = 0.25;
 
     if (!isDemo && !runActive) {
       runActive = true;
       launchPad = null;
       elStartTip.classList.add('hidden');
-      spawnBlockParticles(0, player.size * 0.5 + 14, '#7cc4ff', 10, 260);
+      // Natural jump kick off the launch pad toward the tapped side!
+      player.vy = Math.min(player.vy, -410);
+      player.vx += dir * 195;
+      spawnBlockParticles(0, player.size * 0.5 + 14, getSkin().fill, 10, 260);
     }
 
     if (!isDemo) {
       AudioFX.grapple(save.upgrades.laserRope);
-      addShake(save.upgrades.laserRope ? 5 : 3.2);
     }
-    spawnSparkParticles(target.x, target.y, save.upgrades.laserRope ? '#67e8f9' : '#e2e8f0', 8);
+    spawnSparkParticles(rope.x, rope.y, save.upgrades.laserRope ? '#67e8f9' : getRopeStyle().color, 5);
     return true;
   }
 
   function releaseRope(isDemo = false, gentle = false) {
-    if (!rope.active) return;
+    if (rope.state === 'idle') return;
+    const wasAttached = rope.state === 'attached';
+    rope.state = 'idle';
     rope.active = false;
     rope.blockId = -1;
     rope.twang = 0;
+    rope.tension = 0;
 
-    if (!gentle) {
-      // Preserve 100% of momentum + crisp slingshot release boost!
+    if (wasAttached && !gentle) {
+      // Preserve 100% of pendulum swing momentum!
       const speed = Math.hypot(player.vx, player.vy);
-      if (speed > 140) {
-        const slingBoost = Math.min(1.11, 1.055 + speed * 0.000045);
-        player.vx *= slingBoost;
-        player.vy *= slingBoost;
-        if (player.vy < 140) {
-          player.vy -= 48; // Subtle upward slingshot lift on clean release
+      const goodArc = swingArcAngle >= 0.24 || swingPeakSpeed >= 290;
+
+      if (goodArc && speed >= 210 && player.vy < 260) {
+        // Controlled incremental momentum bonus strictly along travel direction (100% conserved!)
+        const releaseBoost = 1.04 + Math.min(0.085, swingCombo * 0.0085);
+        player.vx *= releaseBoost;
+        player.vy *= releaseBoost;
+        if (player.vy < 0) {
+          player.vy -= 18 + Math.min(24, swingCombo * 2.2);
         }
         clampPlayerSpeed();
-        player.impactStretch = Math.max(player.impactStretch, 0.16);
+        player.impactStretch = Math.max(player.impactStretch, 0.14);
+
+        if (!isDemo) {
+          pendingSwingRelease = true;
+          swingWindowTimer = getSwingComboWindow();
+        }
+      } else if (!isDemo && speed < 175 && swingCombo > 0) {
+        swingCombo = Math.max(0, swingCombo - 1);
+        pendingSwingRelease = false;
+        swingWindowTimer = 0;
       }
+
       if (!isDemo) AudioFX.release();
     }
+
+    hasRopeAngle = false;
+    swingArcAngle = 0;
+    swingPeakSpeed = 0;
+  }
+
+  // Exact point where projectile segment hits a block's surface edge
+  function intersectSegmentBlockEdge(x1, y1, x2, y2, b) {
+    const hs = b.size * 0.5 + 3;
+    const minX = b.x - hs, maxX = b.x + hs;
+    const minY = b.y - hs, maxY = b.y + hs;
+    const dx = x2 - x1, dy = y2 - y1;
+    let t0 = 0, t1 = 1;
+    const p = [-dx, dx, -dy, dy];
+    const q = [x1 - minX, maxX - x1, y1 - minY, maxY - y1];
+    for (let i = 0; i < 4; i++) {
+      if (Math.abs(p[i]) < 1e-6) {
+        if (q[i] < 0) return null;
+      } else {
+        const t = q[i] / p[i];
+        if (p[i] < 0) {
+          if (t > t1) return null;
+          if (t > t0) t0 = t;
+        } else {
+          if (t < t0) return null;
+          if (t < t1) t1 = t;
+        }
+      }
+    }
+    if (t0 > t1) return null;
+    const t = Math.max(0, Math.min(1, t0));
+    return { x: x1 + dx * t, y: y1 + dy * t, t };
   }
 
   function clampPlayerSpeed() {
-    const maxSpeed = 1620;
+    const comboBonus = Math.min(460, swingCombo * 42);
+    const maxSpeed = (save.settings.evenWorse ? 1720 : 1560) + comboBonus;
     const sp = Math.hypot(player.vx, player.vy);
     if (sp > maxSpeed) {
       const s = maxSpeed / sp;
@@ -1854,25 +2171,24 @@
 
   function addShake(amount) {
     if (!save.settings.shake) return;
-    shakeMag = Math.min(26, Math.max(shakeMag, amount));
+    shakeMag = Math.min(28, Math.max(shakeMag, amount));
   }
 
   function addFloatText(x, y, text, color, scale = 1) {
     if (gameState !== STATE.PLAYING) return;
     floatTexts.push({
-      x,
-      y,
+      x, y,
       vy: -88 - Math.random() * 35,
-      text,
-      color,
-      life: 0.72,
-      maxLife: 0.72,
+      text, color,
+      life: 0.72, maxLife: 0.72,
       scale
     });
   }
 
   function spawnBlockParticles(x, y, color, count, speed = 380) {
-    for (let i = 0; i < count; i++) {
+    const mult = save.settings.pixelated ? 0.65 : 1.0; // FAST graphics trims particle count
+    const n = Math.max(3, Math.round(count * mult));
+    for (let i = 0; i < n; i++) {
       const angle = Math.random() * Math.PI * 2;
       const spd = speed * (0.32 + Math.random() * 0.85);
       const size = 5 + Math.random() * 9;
@@ -1897,13 +2213,11 @@
       const angle = Math.random() * Math.PI * 2;
       const spd = 120 + Math.random() * 240;
       particles.push({
-        x,
-        y,
+        x, y,
         vx: Math.cos(angle) * spd,
         vy: Math.sin(angle) * spd,
         size: 3 + Math.random() * 4,
-        rot: 0,
-        vRot: 0,
+        rot: 0, vRot: 0,
         color,
         life: 0.16 + Math.random() * 0.16,
         maxLife: 0.32,
@@ -1916,8 +2230,8 @@
     switch (type) {
       case 'red': return '#ef4444';
       case 'green': return '#22c55e';
-      case 'money': return '#facc15';
-      default: return '#8b5cf6';
+      case 'money': return '#f4d03f';
+      default: return '#d946ef';
     }
   }
 
@@ -1946,30 +2260,32 @@
 
     if (isDemo) return;
 
-    // Combo increment
+    runKills += 1;
+    const modMult = save.settings.evenWorse ? 2 : 1;
     const maxC = getMaxCombo();
     combo = Math.min(maxC, combo + 1);
     comboTimer = getComboDuration();
     comboPulse = 1;
 
-    // Score calculation
     let basePts = 10;
     if (block.type === 'red') basePts = 35;
     else if (block.type === 'green') basePts = 22;
     else if (block.type === 'money') basePts = 25;
 
-    const gained = basePts * combo;
+    const gained = basePts * combo * modMult;
     score += gained;
 
     if (block.type === 'money') {
-      const cash = 15 + Math.floor(combo * 1.6);
+      // Base Gold cubes always drop cash; Money Boi* upgrade boosts payouts ~3x!
+      const baseCash = save.upgrades.moneyBoi ? (24 + Math.floor(combo * 2.5)) : (7 + Math.floor(combo * 0.8));
+      const cash = baseCash * modMult;
       runCashFromCubes += cash;
       moneyFlash = 0.25;
       AudioFX.money();
       addShake(6);
       hitStopTimer = Math.max(hitStopTimer, 0.02);
       spawnBlockParticles(block.x, block.y, '#fef08a', 10, 390);
-      addFloatText(block.x, block.y - 18, `+$${cash}`, '#fde047', 1.3);
+      addFloatText(block.x, block.y - 18, `+$${cash}`, '#f4d03f', 1.3);
       addFloatText(block.x, block.y + 8, `+${gained}`, '#ffffff', 0.92);
     } else if (block.type === 'red' && source === 'thicc') {
       AudioFX.thiccSmash();
@@ -1989,27 +2305,27 @@
       AudioFX.shatter(combo);
       addShake(5.5);
       hitStopTimer = Math.max(hitStopTimer, 0.018);
-      addFloatText(block.x, block.y - 14, `+${gained}`, combo >= 5 ? '#fde047' : '#e9d5ff', combo >= 5 ? 1.15 : 1.0);
+      addFloatText(block.x, block.y - 14, `+${gained}`, combo >= 5 ? '#f4d03f' : '#f9a8d4', combo >= 5 ? 1.15 : 1.0);
     }
 
     updateHud();
   }
 
   function spawnGreenBurst(x, y) {
-    const count = 11;
+    // Base Green cubes pop 4 bonus bullets; Green Boi* upgrade unleashes 12!
+    const count = save.upgrades.greenBoi ? 12 : 4;
     const baseAngle = Math.random() * Math.PI * 2;
     for (let i = 0; i < count; i++) {
-      const a = baseAngle + (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.12;
+      const a = baseAngle + (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.1;
       bullets.push({
-        x,
-        y,
-        vx: Math.cos(a) * 860,
-        vy: Math.sin(a) * 860,
+        x, y,
+        vx: Math.cos(a) * (save.upgrades.greenBoi ? 880 : 720),
+        vy: Math.sin(a) * (save.upgrades.greenBoi ? 880 : 720),
         size: 11,
-        color: '#4ade80',
+        color: '#22c55e',
         core: '#dcfce7',
         source: 'greenBurst',
-        life: 0.72
+        life: save.upgrades.greenBoi ? 0.78 : 0.45
       });
     }
   }
@@ -2023,37 +2339,28 @@
     const num = counts[tier];
     bulletCooldown = intervals[tier];
 
-    // Pick nearest visible blocks as smart targets
     const targets = [];
     for (let i = 0; i < blocks.length; i++) {
       const b = blocks[i];
       if (b.dead) continue;
       const d = Math.hypot(b.x - player.x, b.y - player.y);
-      if (d < 620 && d > 20) {
-        targets.push({ b, d });
-      }
+      if (d < 620 && d > 20) targets.push({ b, d });
     }
     targets.sort((a, b) => a.d - b.d);
 
     for (let i = 0; i < num; i++) {
       let angle;
       if (tier === 5) {
-        // Tier 5 fires radial burst aiming one shot at nearest block if available
         const base = targets.length ? Math.atan2(targets[0].b.y - player.y, targets[0].b.x - player.x) : -Math.PI / 2;
         angle = base + (i / num) * Math.PI * 2;
       } else if (i < targets.length) {
-        const t = targets[i].b;
-        angle = Math.atan2(t.y - player.y, t.x - player.x);
+        angle = Math.atan2(targets[i].b.y - player.y, targets[i].b.x - player.x);
       } else {
-        const base = Math.hypot(player.vx, player.vy) > 90
-          ? Math.atan2(player.vy, player.vx)
-          : -Math.PI / 2;
+        const base = Math.hypot(player.vx, player.vy) > 90 ? Math.atan2(player.vy, player.vx) : -Math.PI / 2;
         angle = base + (i - (num - 1) * 0.5) * 0.34;
       }
-
       bullets.push({
-        x: player.x,
-        y: player.y,
+        x: player.x, y: player.y,
         vx: Math.cos(angle) * 980,
         vy: Math.sin(angle) * 980,
         size: 10,
@@ -2063,17 +2370,14 @@
         life: 0.9
       });
     }
-
     AudioFX.bullet();
     player.impactStretch = Math.max(player.impactStretch, 0.08);
   }
 
   function segmentHitsAABB(x1, y1, x2, y2, rx, ry, halfW, halfH) {
-    // Liang-Barsky segment-box intersection test
     const minX = rx - halfW, maxX = rx + halfW;
     const minY = ry - halfH, maxY = ry + halfH;
-    const dx = x2 - x1;
-    const dy = y2 - y1;
+    const dx = x2 - x1, dy = y2 - y1;
     let t0 = 0, t1 = 1;
     const p = [-dx, dx, -dy, dy];
     const q = [x1 - minX, maxX - x1, y1 - minY, maxY - y1];
@@ -2095,16 +2399,14 @@
   }
 
   // =========================================================================
-  // 8. PHYSICS UPDATE LOOP
+  // 8. PHYSICS UPDATE LOOP (Clamped dt, SpringJoint2D, Smash Momentum, Mod!)
   // =========================================================================
   function stepPhysics(dt, isDemo = false) {
     timeElapsed += dt;
+    const cursed = !isDemo && save.settings.evenWorse;
 
-    // Blink animation
     player.blinkTimer -= dt;
-    if (player.blinkTimer < -0.11) {
-      player.blinkTimer = 1.9 + Math.random() * 2.8;
-    }
+    if (player.blinkTimer < -0.11) player.blinkTimer = 1.9 + Math.random() * 2.8;
 
     if (player.moodTimer > 0) {
       player.moodTimer -= dt;
@@ -2118,94 +2420,190 @@
     if (shakeMag > 0) shakeMag = Math.max(0, shakeMag - dt * 48);
     if (comboPulse > 0) comboPulse = Math.max(0, comboPulse - dt * 4.5);
 
-    // Demo AI swings playfully in the background of the Title Screen
+    // Moving / spinning cubes in Even Worse Game mod!
+    for (let i = 0; i < blocks.length; i++) {
+      const b = blocks[i];
+      if (b.dead) continue;
+      b.pulse += dt * 3.2;
+      if (b.driftAmp > 0) {
+        b.driftPhase += dt * b.driftSpeed;
+        b.x = b.baseX + Math.sin(b.driftPhase) * b.driftAmp;
+        b.y = b.baseY + Math.cos(b.driftPhase * 0.7) * b.driftAmp * 0.45;
+        b.rot += b.rotSpeed * dt;
+      }
+    }
+
+    // Autonomous Demo Bot swinging left/right gracefully in the background
     if (isDemo) {
       demoSwitchTimer -= dt;
-      if (!rope.active && demoSwitchTimer <= 0) {
-        if (tryGrapple(false, true)) {
-          demoSwitchTimer = 0.25 + Math.random() * 0.28;
+      if (rope.state === 'idle' && demoSwitchTimer <= 0) {
+        const demoSide = Math.sin(timeElapsed * 0.65) >= 0 ? 1 : -1;
+        if (tryGrapple(demoSide, true)) {
+          demoSwitchTimer = 0.28 + Math.random() * 0.24;
+        } else if (tryGrapple(-demoSide, true)) {
+          demoSwitchTimer = 0.28 + Math.random() * 0.24;
         } else {
-          // Rescue bounce if no block found
-          player.vy = -680;
-          demoSwitchTimer = 0.2;
+          player.vy = -560;
+          demoSwitchTimer = 0.25;
         }
-      } else if (rope.active) {
-        const d = Math.hypot(rope.x - player.x, rope.y - player.y);
-        if ((rope.latchTime > 0.42 && player.vy < -180 && d < 170) || d < 52) {
+      } else if (rope.state === 'attached') {
+        if (rope.latchTime > 0.55 && player.vy < -160) {
           releaseRope(true);
-          demoSwitchTimer = 0.14 + Math.random() * 0.12;
+          demoSwitchTimer = 0.16 + Math.random() * 0.16;
+        } else if (rope.latchTime > 1.25) {
+          releaseRope(true);
+          demoSwitchTimer = 0.12;
         }
       }
-      if (player.y > lavaY - 120) {
-        player.vy = -780;
+      if (player.y > lavaY - 120) player.vy = -660;
+    }
+
+    // Score & Swing Combo decay
+    if (!isDemo) {
+      if (combo > 0) {
+        comboTimer -= dt;
+        if (comboTimer <= 0) { combo = 0; comboTimer = 0; }
+      }
+      if (pendingSwingRelease) {
+        swingWindowTimer -= dt;
+        if (swingWindowTimer <= 0) {
+          pendingSwingRelease = false;
+          swingWindowTimer = 0;
+          if (swingCombo > 0) {
+            swingCombo = Math.max(0, swingCombo - 1);
+          }
+        }
+      }
+      const curSpd = Math.hypot(player.vx, player.vy);
+      if (runActive && curSpd < 170) {
+        lowSpeedTimer += dt;
+        if (lowSpeedTimer >= 0.48) {
+          lowSpeedTimer = 0;
+          if (swingCombo > 0) {
+            swingCombo = Math.max(0, swingCombo - 1);
+          }
+          if (swingCombo === 0) pendingSwingRelease = false;
+        }
+      } else {
+        lowSpeedTimer = Math.max(0, lowSpeedTimer - dt * 1.5);
       }
     }
 
-    // Combo decay
-    if (!isDemo && combo > 0) {
-      comboTimer -= dt;
-      if (comboTimer <= 0) {
-        combo = 0;
-        comboTimer = 0;
-      }
-    }
-
-    // Active SpringJoint2D-style elastic reel physics (no stiff pendulum!)
-    const gravity = isDemo ? 1040 : 1140;
-    const subSteps = 2;
+    // Authentic Projectile-Fired Pendulum Rope Physics (One-button swinging, ZERO magnet pull!)
+    const gravity = isDemo ? 1050 : (cursed ? 1360 : 1180);
+    const subSteps = 3;
     const subDt = dt / subSteps;
+    const maxRange = (isDemo ? 480 : getMaxRopeRange()) + 40;
 
-    if (rope.twang > 0) {
-      rope.twang = Math.max(0, rope.twang - dt * 6.5);
-    }
+    if (rope.twang > 0) rope.twang = Math.max(0, rope.twang - dt * 6.5);
 
     for (let s = 0; s < subSteps; s++) {
       player.vy += gravity * subDt;
 
-      if (rope.active) {
+      if (rope.state === 'firing') {
+        rope.prevX = rope.x;
+        rope.prevY = rope.y;
+        rope.x += rope.vx * subDt;
+        rope.y += rope.vy * subDt;
+
+        // Check swept-segment impact against all living cubes
+        let hitBlock = null;
+        let hitPt = null;
+        let bestT = 2;
+        for (let i = 0; i < blocks.length; i++) {
+          const b = blocks[i];
+          if (b.dead) continue;
+          const inter = intersectSegmentBlockEdge(rope.prevX, rope.prevY, rope.x, rope.y, b);
+          if (inter && inter.t < bestT) {
+            bestT = inter.t;
+            hitPt = inter;
+            hitBlock = b;
+          }
+        }
+
+        if (hitBlock && hitPt) {
+          // Attach hook to the EXACT impact point on the block's surface!
+          rope.state = 'attached';
+          rope.active = true;
+          rope.blockId = hitBlock.id;
+          rope.x = hitPt.x;
+          rope.y = hitPt.y;
+          // Store unrotated local offset so hook stays pinned even on spinning blocks
+          const rx = hitPt.x - hitBlock.x;
+          const ry = hitPt.y - hitBlock.y;
+          const cos = Math.cos(-hitBlock.rot || 0);
+          const sin = Math.sin(-hitBlock.rot || 0);
+          rope.offsetX = rx * cos - ry * sin;
+          rope.offsetY = rx * sin + ry * cos;
+          rope.length = Math.max(58, Math.min(maxRange, Math.hypot(rope.x - player.x, rope.y - player.y)));
+          rope.latchTime = 0;
+          rope.twang = 1;
+          rope.tension = 0.25;
+
+          const latchSpd = Math.hypot(player.vx, player.vy);
+          lastRopeAngle = Math.atan2(player.y - rope.y, player.x - rope.x);
+          hasRopeAngle = true;
+          swingArcAngle = 0;
+          swingPeakSpeed = latchSpd;
+
+          if (!isDemo) {
+            const isChained = pendingSwingRelease && hitBlock.id !== lastAnchorBlockId && swingWindowTimer > 0 && latchSpd >= 155;
+            if (isChained) {
+              const maxC = getMaxCombo();
+              swingCombo = Math.min(maxC, swingCombo + 1);
+              if (swingCombo > bestSwingCombo) bestSwingCombo = swingCombo;
+              combo = Math.min(maxC, Math.max(combo, swingCombo));
+              comboTimer = getComboDuration();
+              comboPulse = 1;
+              score += 5 * swingCombo * (cursed ? 2 : 1);
+              // Subtle controlled swing-chain speed conservation bonus
+              const chainBoost = 1.02 + Math.min(0.045, swingCombo * 0.004);
+              player.vx *= chainBoost;
+              player.vy *= chainBoost;
+              clampPlayerSpeed();
+              const tierCol = swingCombo >= 9 ? '#ff4fd8' : swingCombo >= 6 ? '#facc15' : '#67e8f9';
+              AudioFX.swingCombo(swingCombo);
+              spawnSparkParticles(rope.x, rope.y, tierCol, 12);
+              addFloatText(player.x, player.y - 34, `SWING x${swingCombo}!`, tierCol, Math.min(1.42, 1.0 + swingCombo * 0.045));
+            } else if (hitBlock.id !== lastAnchorBlockId && swingCombo === 0 && latchSpd >= 190) {
+              swingCombo = 1;
+              if (bestSwingCombo < 1) bestSwingCombo = 1;
+            }
+            pendingSwingRelease = false;
+            swingWindowTimer = 0;
+            lastAnchorBlockId = hitBlock.id;
+            addShake(save.upgrades.laserRope ? 4.5 : 2.8);
+          }
+          spawnSparkParticles(rope.x, rope.y, save.upgrades.laserRope ? '#67e8f9' : '#ffffff', 9);
+        } else if (Math.hypot(rope.x - player.x, rope.y - player.y) >= maxRange) {
+          // Missed: retract honestly back to the player
+          rope.state = 'retracting';
+        }
+      } else if (rope.state === 'retracting') {
+        const dx = player.x - rope.x;
+        const dy = player.y - rope.y;
+        const dist = Math.hypot(dx, dy);
+        const retractStep = 2800 * subDt;
+        if (dist <= retractStep + 14) {
+          rope.state = 'idle';
+          rope.active = false;
+        } else {
+          rope.x += (dx / dist) * retractStep;
+          rope.y += (dy / dist) * retractStep;
+        }
+      } else if (rope.state === 'attached') {
         const ab = getBlockById(rope.blockId);
         if (!ab) {
           releaseRope(isDemo, true);
         } else {
-          rope.x = ab.x;
-          rope.y = ab.y;
+          // Keep hook pinned precisely to its impact point on the cube
+          const cos = Math.cos(ab.rot || 0);
+          const sin = Math.sin(ab.rot || 0);
+          rope.x = ab.x + rope.offsetX * cos - rope.offsetY * sin;
+          rope.y = ab.y + rope.offsetX * sin + rope.offsetY * cos;
           rope.latchTime += subDt;
 
-          const dx = rope.x - player.x;
-          const dy = rope.y - player.y;
-          const dist = Math.hypot(dx, dy);
-
-          if (dist > 4) {
-            const nx = dx / dist;
-            const ny = dy / dist;
-            const tx = -ny;
-            const ty = nx;
-
-            // Elastic SpringJoint2D acceleration toward anchor + distance scaling
-            const baseSpring = isDemo ? 1480 : 1580 + save.upgrades.rope * 160;
-            const springK = isDemo ? 8.8 : 9.6 + save.upgrades.rope * 0.85;
-            const springAccel = baseSpring + dist * springK;
-            player.vx += nx * springAccel * subDt;
-            player.vy += ny * springAccel * subDt;
-
-            // Strong upward lift bias while reeling so player zips up instead of hanging limp
-            const liftBias = ny < 0.35 ? 490 : 310;
-            player.vy -= liftBias * subDt;
-
-            // Crisp velocity damping while reeling: kills wild orbiting around the anchor
-            const tangVel = player.vx * tx + player.vy * ty;
-            const radVel = player.vx * nx + player.vy * ny;
-            const tangDamp = Math.exp(-subDt * 4.4);
-            const newTangVel = tangVel * tangDamp;
-            // Light radial overshoot damping only when very close to anchor
-            const radDamp = dist < 110 && radVel > 280 ? Math.exp(-subDt * 1.4) : 1;
-            const newRadVel = radVel * radDamp;
-
-            player.vx = nx * newRadVel + tx * newTangVel;
-            player.vy = ny * newRadVel + ty * newTangVel;
-          }
-
-          // Laser Rope slices any other block touching the rope segment!
+          // Laser Rope slices any other cube touching the taut line
           if (!isDemo && save.upgrades.laserRope) {
             for (let i = 0; i < blocks.length; i++) {
               const b = blocks[i];
@@ -2219,8 +2617,8 @@
         }
       }
 
-      // Crisp free-air momentum preservation (very slight drag)
-      const airDrag = Math.exp(-subDt * (rope.active ? 0.35 : 0.14));
+      // Very light natural air drag so swings preserve crisp momentum!
+      const airDrag = Math.exp(-subDt * 0.075);
       player.vx *= airDrag;
       player.vy *= airDrag;
       clampPlayerSpeed();
@@ -2228,12 +2626,69 @@
       player.x += player.vx * subDt;
       player.y += player.vy * subDt;
 
-      // Launch pad rest before first grapple
+      // Apply authentic inextensible rope tension & pendulum arc constraint!
+      if (rope.state === 'attached') {
+        const dx = rope.x - player.x;
+        const dy = rope.y - player.y;
+        const dist = Math.hypot(dx, dy);
+
+        // Track actual arc swept and peak speed during this swing
+        const curAng = Math.atan2(player.y - rope.y, player.x - rope.x);
+        if (hasRopeAngle) {
+          let dAng = curAng - lastRopeAngle;
+          while (dAng > Math.PI) dAng -= Math.PI * 2;
+          while (dAng < -Math.PI) dAng += Math.PI * 2;
+          swingArcAngle += Math.abs(dAng);
+        }
+        lastRopeAngle = curAng;
+        hasRopeAngle = true;
+        const curSpd = Math.hypot(player.vx, player.vy);
+        if (curSpd > swingPeakSpeed) swingPeakSpeed = curSpd;
+
+        if (dist > rope.length && dist > 1) {
+          const nx = dx / dist; // Unit vector from player TOWARD anchor
+          const ny = dy / dist;
+
+          // Pull player cleanly back onto the pendulum circle (zero excess stretch)
+          const excess = dist - rope.length;
+          player.x += nx * excess;
+          player.y += ny * excess;
+
+          // Remove ONLY outward radial velocity; conserve 100% of tangential swing speed!
+          const vDotN = player.vx * nx + player.vy * ny;
+          if (vDotN < 0) {
+            player.vx -= vDotN * nx;
+            player.vy -= vDotN * ny;
+            rope.tension = Math.min(1, (-vDotN) / 520 + 0.18);
+          } else {
+            rope.tension = Math.max(rope.tension * 0.9, 0.2);
+          }
+
+          // Natural phase-weighted pendulum swing pump (strongest at bottom of arc, zero at apex!)
+          // Scales gently with swingCombo so consecutive swings build satisfying speed organically.
+          if (ny < -0.05) {
+            const tx = -ny;
+            const ty = nx;
+            const tangVel = player.vx * tx + player.vy * ty;
+            if (Math.abs(tangVel) > 50) {
+              const phaseWeight = Math.min(1, -ny);
+              const pump = Math.sign(tangVel) * (118 + Math.min(185, swingCombo * 17)) * phaseWeight;
+              player.vx += tx * pump * subDt;
+              player.vy += ty * pump * subDt;
+            }
+          }
+        } else {
+          // Rope is slack — NO magnetic attraction!
+          rope.tension *= Math.exp(-subDt * 12);
+        }
+      }
+
+      // Idle launch pad before first grapple
       if (launchPad && !runActive) {
         const padTop = launchPad.y - launchPad.h * 0.5;
         if (player.y + player.size * 0.5 >= padTop) {
           player.y = padTop - player.size * 0.5;
-          player.vy = -190; // playful tiny idle bounce
+          player.vy = -190;
           player.impactStretch = 0.12;
         }
         player.vx *= 0.92;
@@ -2255,9 +2710,7 @@
 
           if (b.type === 'red' && !isDemo && !save.upgrades.thicc) {
             const d = Math.max(1, Math.hypot(dx, dy));
-            const nx = dx / d;
-            const ny = dy / d;
-            // Push player cleanly outside red cube
+            const nx = dx / d, ny = dy / d;
             player.x += nx * (Math.min(overlapX, overlapY) + 4);
             player.y += ny * (Math.min(overlapX, overlapY) + 4);
             player.vx = nx * 560;
@@ -2275,6 +2728,7 @@
               hitStopTimer = 0.048;
               combo = 0;
               comboTimer = 0;
+              resetSwingCombo();
               addShake(16);
               AudioFX.hurt();
               spawnBlockParticles(player.x, player.y, '#ef4444', 12, 340);
@@ -2287,7 +2741,6 @@
               }
             }
           } else if (b.type === 'red' && save.upgrades.thicc) {
-            // THICC plows right through Red Cubes keeping fast forward/upward momentum!
             player.vx *= 0.88;
             player.vy *= 0.88;
             if (player.vy > -220) player.vy = Math.min(player.vy - 185, -240);
@@ -2296,19 +2749,15 @@
             player.impactStretch = 0.28;
             destroyBlock(b, 'thicc', isDemo);
           } else if (speed >= 70 || (rope.active && rope.blockId === b.id)) {
-            // Smash-through momentum: preserve 85% of velocity + crisp upward pop/bounce!
+            // Preserve 85% momentum + upward pop!
             player.vx *= 0.85;
             player.vy *= 0.85;
-            if (player.vy > -220) {
-              player.vy = Math.min(player.vy - 190, -255);
-            } else {
-              player.vy -= 125;
-            }
+            if (player.vy > -220) player.vy = Math.min(player.vy - 190, -255);
+            else player.vy -= 125;
             clampPlayerSpeed();
             player.impactStretch = 0.25;
             destroyBlock(b, 'smash', isDemo);
           } else {
-            // Gentle bounce when barely drifting
             if (overlapX < overlapY) {
               player.x += dx >= 0 ? overlapX : -overlapX;
               player.vx = -player.vx * 0.55;
@@ -2324,9 +2773,7 @@
     // Automatic Bullets upgrade
     if (!isDemo && runActive && save.upgrades.bullets > 0) {
       bulletCooldown -= dt;
-      if (bulletCooldown <= 0) {
-        fireAutoBullets();
-      }
+      if (bulletCooldown <= 0) fireAutoBullets();
     }
 
     // Update bullets
@@ -2349,61 +2796,74 @@
           break;
         }
       }
-      if (!hit && bul.y < lavaY + 20) {
-        nextBullets.push(bul);
-      }
+      if (!hit && bul.y < lavaY + 20) nextBullets.push(bul);
     }
     bullets = nextBullets;
 
-    // Height bonus points
+    // Distance & altitude progression points (lateral swinging and climbing both count!)
     if (!isDemo && runActive) {
       const alt = Math.max(0, Math.floor((startY - player.y) / 10));
-      if (alt > peakAltitude) {
-        score += (alt - peakAltitude);
-        peakAltitude = alt;
+      const distNow = Math.max(alt, Math.floor(Math.hypot(player.x, Math.max(0, startY - player.y)) / 14));
+      if (alt > peakAltitude) peakAltitude = alt;
+      if (distNow > distanceMeters) {
+        score += (distNow - distanceMeters) * (cursed ? 2 : 1);
+        distanceMeters = distNow;
       }
     }
 
-    // Rising lava
-    if (isDemo) {
-      const targetDemoLava = Math.min(lavaY, player.y + 310);
-      lavaY += (targetDemoLava - lavaY) * Math.min(1, dt * 1.4);
-      if (player.y < lavaY - viewH * 0.72) {
-        lavaY += (player.y + viewH * 0.42 - lavaY) * Math.min(1, dt * 2.5);
-      }
-    } else if (runActive) {
-      const riseSpeed = Math.min(138, 42 + peakAltitude * 0.09);
-      lavaY -= riseSpeed * dt;
-      // Elastic catch-up so lava never drops absurdly far below the player
-      const maxLag = viewH * 0.96;
-      if (lavaY > player.y + maxLag) {
-        lavaY += (player.y + maxLag - lavaY) * Math.min(1, dt * 2.2);
-      }
-    }
+    // Lava is COMPLETELY STATIONARY at FIXED_LAVA_Y (never rises or chases)
+    lavaY = FIXED_LAVA_Y;
 
-    // Lava submersion check (~72% submerged kills player)
+    // Stationary lava hazard damages player on contact + lethal when deeply submerged!
     const pBottom = player.y + player.size * 0.5;
     const submerged = pBottom - lavaY;
     player.submergedFrac = Math.max(0, Math.min(1, submerged / player.size));
 
     if (player.submergedFrac > 0 && !isDemo) {
       player.faceMood = 'panic';
-      player.moodTimer = 0.2;
+      player.moodTimer = 0.25;
       sizzleTimer -= dt;
+      lavaBurnTimer -= dt;
       if (sizzleTimer <= 0) {
         sizzleTimer = 0.055;
         spawnBlockParticles(player.x, lavaY + 4, Math.random() < 0.5 ? '#ff7b00' : '#ffd000', 3, 210);
       }
-      if (player.submergedFrac >= 0.72) {
+      if (lavaBurnTimer <= 0 && player.submergedFrac >= 0.14) {
+        lavaBurnTimer = 0.34;
+        const dmg = Math.min(player.hp, 2);
+        player.hp -= dmg;
+        damageFlash = 0.85;
+        addShake(15);
+        AudioFX.lavaBurn();
+        combo = 0;
+        comboTimer = 0;
+        resetSwingCombo();
+        addFloatText(player.x, player.y - 28, `-${dmg} HP`, '#ff9a3c', 1.3);
+        updateHud();
+        if (player.hp <= 0) {
+          triggerGameOver('Melted in lava');
+          return;
+        }
+        // Desperate slight upward bounce if not fully sunk so clutching out feels thrilling!
+        if (player.submergedFrac < 0.7) {
+          player.vy = Math.min(player.vy, -360);
+        }
+      }
+      if (player.submergedFrac >= 0.76) {
+        player.hp = 0;
+        updateHud();
         triggerGameOver('Melted in lava');
         return;
       }
-    } else if (lavaY - player.y < 140 && !isDemo) {
-      player.faceMood = 'panic';
-      player.moodTimer = 0.15;
+    } else {
+      lavaBurnTimer = 0;
+      if (lavaY - player.y < 140 && !isDemo) {
+        player.faceMood = 'panic';
+        player.moodTimer = 0.15;
+      }
     }
 
-    // Snappy camera velocity lead (looks higher when rising fast) + subtle speed zoom-out
+    // Snappy camera velocity lead + speed zoom-out (+ Even Worse Dutch-tilt!)
     const spd = Math.hypot(player.vx, player.vy);
     const leadX = Math.max(-230, Math.min(230, player.vx * 0.24));
     const riseBias = player.vy < -180 ? Math.min(130, (-player.vy - 180) * 0.14) : 0;
@@ -2414,8 +2874,11 @@
     cam.x += (targetCamX - cam.x) * camLerp;
     cam.y += (targetCamY - cam.y) * camLerp;
 
-    const targetZoom = Math.max(0.78, Math.min(1.0, 1.0 - Math.max(0, spd - 360) * 0.00024));
+    const targetZoom = Math.max(0.72, Math.min(1.0, 1.0 - Math.max(0, spd - 360) * 0.00024 - Math.min(0.08, swingCombo * 0.007)));
     cam.zoom += (targetZoom - cam.zoom) * (1 - Math.exp(-dt * 3.8));
+
+    const targetRoll = cursed ? Math.sin(timeElapsed * 2.1) * 0.042 : 0;
+    cam.roll += (targetRoll - cam.roll) * (1 - Math.exp(-dt * 5));
 
     // Smooth rotational tilt leaning into movement direction
     const grappleLean = rope.active ? (rope.x - player.x) * 0.00045 : 0;
@@ -2429,21 +2892,20 @@
     player.lookX += ((lookTargetX / lMag) * 3.2 - player.lookX) * Math.min(1, dt * 14);
     player.lookY += ((lookTargetY / lMag) * 3.2 - player.lookY) * Math.min(1, dt * 14);
 
-    // Motion afterimage trail when flying fast
-    if (spd > 310 || rope.active) {
+    // Afterimage trail (longer & colored as swing combo ramps up!)
+    if (spd > 310 || rope.active || swingCombo >= 3) {
+      const trailCol = swingCombo >= 9 ? '#ff4fd8' : swingCombo >= 6 ? '#facc15' : swingCombo >= 3 ? '#38bdf8' : getSkin().fill;
       trail.push({
-        x: player.x,
-        y: player.y,
-        size: player.size,
-        vx: player.vx,
-        vy: player.vy,
-        tilt: player.tilt,
-        alpha: Math.min(0.42, (spd - 220) / 1400 + 0.12)
+        x: player.x, y: player.y, size: player.size,
+        vx: player.vx, vy: player.vy, tilt: player.tilt,
+        color: trailCol,
+        alpha: Math.min(0.46, (spd - 220) / 1350 + 0.12 + swingCombo * 0.014)
       });
-      if (trail.length > 10) trail.shift();
+      const maxTrail = Math.min(16, 9 + Math.floor(swingCombo * 0.6));
+      while (trail.length > maxTrail) trail.shift();
     }
     for (let i = trail.length - 1; i >= 0; i--) {
-      trail[i].alpha -= dt * 1.9;
+      trail[i].alpha -= dt * (swingCombo >= 4 ? 1.8 : 2.1);
       if (trail[i].alpha <= 0) trail.splice(i, 1);
     }
 
@@ -2451,139 +2913,167 @@
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.life -= dt;
-      if (p.life <= 0) {
-        particles.splice(i, 1);
-        continue;
-      }
+      if (p.life <= 0) { particles.splice(i, 1); continue; }
       p.vy += p.gravity * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.rot += p.vRot * dt;
     }
 
-    // Rising lava ember particles
-    if (Math.random() < (isDemo ? 0.35 : 0.6)) {
-      particles.push({
-        x: cam.x + (Math.random() - 0.5) * viewW * 1.15,
-        y: lavaY + 6,
-        vx: (Math.random() - 0.5) * 45,
-        vy: -55 - Math.random() * 110,
-        size: 3 + Math.random() * 5,
-        rot: Math.random() * Math.PI,
-        vRot: (Math.random() - 0.5) * 4,
-        color: Math.random() < 0.5 ? '#ff7b00' : '#ffd000',
-        life: 0.7 + Math.random() * 0.9,
-        maxLife: 1.6,
-        gravity: -15
-      });
-    }
-
-    // Floating texts
     for (let i = floatTexts.length - 1; i >= 0; i--) {
       const f = floatTexts[i];
       f.life -= dt;
-      if (f.life <= 0) {
-        floatTexts.splice(i, 1);
-        continue;
-      }
+      if (f.life <= 0) { floatTexts.splice(i, 1); continue; }
       f.y += f.vy * dt;
       f.vy *= 0.95;
     }
 
-    // Background geometric drift
-    for (let i = 0; i < bgSquares.length; i++) {
-      const s = bgSquares[i];
-      s.rot += s.rotSpeed * dt;
+    // Warm golden dust specks drift
+    for (let i = 0; i < dustSpecks.length; i++) {
+      const s = dustSpecks[i];
       s.x += s.driftX * dt;
       s.y += s.driftY * dt;
     }
 
-    // Block pulse updates
-    for (let i = 0; i < blocks.length; i++) {
-      blocks[i].pulse += dt * 3.2;
-    }
-
-    // Keep generating world ahead & updating targeting reticle
     ensureChunksAround(isDemo);
-    aimTarget = (!rope.active && !isDemo) ? findBestTarget(hasPointer, false) : null;
+    const previewSide = hoverSide !== 0 ? hoverSide : (player.vx >= 0 ? 1 : -1);
+    aimTarget = (rope.state === 'idle' && !isDemo) ? findBestTarget(previewSide, false) : null;
   }
 
   // =========================================================================
-  // 9. RENDERING (Normal or Pixelated Offscreen Pass)
+  // 9. RENDERING (Matte Charcoal + Golden Dust + Hollow Outline Cubes + Flat Lava!)
   // =========================================================================
   function drawScene(c, w, h) {
-    // Deep dark minimalist gradient backdrop
+    // Subtle futuristic spaceport atmosphere (dark, moody, NEVER overly bright!)
     const bgGrad = c.createLinearGradient(0, 0, 0, h);
-    bgGrad.addColorStop(0, '#0a0c13');
-    bgGrad.addColorStop(0.65, '#0f131f');
-    bgGrad.addColorStop(1, '#1c1112');
+    bgGrad.addColorStop(0, save.settings.evenWorse && gameState === STATE.PLAYING ? '#181118' : '#131419');
+    bgGrad.addColorStop(0.6, '#1a1a1f');
+    bgGrad.addColorStop(1, '#241816');
     c.fillStyle = bgGrad;
     c.fillRect(0, 0, w, h);
 
-    // Subtle heat glow from lava rising across screen
-    const zoom = Math.max(0.7, cam.zoom || 1);
-    const invZoom = 1 / zoom;
-    const lavaScreenY = (lavaY - cam.y) * zoom + h * 0.5;
-    if (lavaScreenY < h + 260) {
-      const glowTop = Math.max(0, lavaScreenY - 260);
-      const lavaGlow = c.createLinearGradient(0, glowTop, 0, lavaScreenY + 20);
-      lavaGlow.addColorStop(0, 'rgba(255, 70, 0, 0)');
-      lavaGlow.addColorStop(1, 'rgba(255, 75, 0, 0.28)');
-      c.fillStyle = lavaGlow;
-      c.fillRect(0, glowTop, w, lavaScreenY + 20 - glowTop);
+    // Distant parallax spaceport hangar ribs & subtle emissive docking beacons
+    const baySpan = 420;
+    const bayOffset = -((cam.x * 0.14) % baySpan + baySpan) % baySpan;
+    c.fillStyle = 'rgba(255, 255, 255, 0.022)';
+    for (let bx = bayOffset - baySpan; bx < w + baySpan; bx += baySpan) {
+      c.fillRect(bx, 0, 32, h);
+      c.fillStyle = 'rgba(56, 189, 248, 0.045)';
+      c.fillRect(bx + 14, 0, 2, h);
+      c.fillStyle = 'rgba(255, 255, 255, 0.022)';
     }
 
-    // Drifting geometric parallax background squares
-    for (let i = 0; i < bgSquares.length; i++) {
-      const s = bgSquares[i];
-      const spanX = w + 320;
-      const spanY = h + 320;
-      const sx = (((s.x - cam.x * s.parallax) % spanX) + spanX) % spanX - 160;
-      const sy = (((s.y - cam.y * s.parallax) % spanY) + spanY) % spanY - 160;
+    // Subtle emissive horizontal deck ribs scrolling vertically
+    const deckSpan = 280;
+    const deckOffset = -((cam.y * 0.14) % deckSpan + deckSpan) % deckSpan;
+    c.fillStyle = 'rgba(255, 255, 255, 0.018)';
+    for (let dy = deckOffset - deckSpan; dy < h + deckSpan; dy += deckSpan) {
+      c.fillRect(0, dy, w, 6);
+    }
 
+    // Soft ambient spaceport beacon light pools
+    if (!save.settings.pixelated) {
+      for (let i = 0; i < bayBeacons.length; i++) {
+        const bc = bayBeacons[i];
+        const sw = w + 640;
+        const sh = h + 640;
+        const sx = (((bc.x - cam.x * 0.18) % sw) + sw) % sw - 320;
+        const sy = (((bc.y - cam.y * 0.18) % sh) + sh) % sh - 320;
+        const pulse = 0.06 + Math.sin(timeElapsed * 1.8 + bc.phase) * 0.025;
+        c.save();
+        c.globalAlpha = pulse;
+        c.fillStyle = bc.color;
+        c.fillRect(sx - 2, sy - bc.len * 0.5, 4, bc.len);
+        const rad = c.createRadialGradient(sx, sy, 2, sx, sy, 68);
+        rad.addColorStop(0, bc.color);
+        rad.addColorStop(1, 'rgba(0,0,0,0)');
+        c.fillStyle = rad;
+        c.beginPath();
+        c.arc(sx, sy, 68, 0, Math.PI * 2);
+        c.fill();
+        c.restore();
+      }
+    }
+
+    const zoom = Math.max(0.7, cam.zoom || 1);
+    const invZoom = 1 / zoom;
+
+    // Warm soft ambient underglow rising gently from the lava horizon
+    const lavaScreenY = (lavaY - cam.y) * zoom + h * 0.5;
+    if (lavaScreenY < h + 280) {
+      const top = Math.max(0, lavaScreenY - 260);
+      const glow = c.createLinearGradient(0, top, 0, lavaScreenY + 12);
+      glow.addColorStop(0, 'rgba(241, 97, 46, 0)');
+      glow.addColorStop(1, 'rgba(241, 97, 46, 0.24)');
+      c.fillStyle = glow;
+      c.fillRect(0, top, w, lavaScreenY + 12 - top);
+    }
+
+    // Subtle warm golden floating dust specks (preserving Dani's signature specks!)
+    for (let i = 0; i < dustSpecks.length; i++) {
+      const s = dustSpecks[i];
+      const spanX = w + 160;
+      const spanY = h + 160;
+      const sx = (((s.x - cam.x * s.parallax) % spanX) + spanX) % spanX - 80;
+      const sy = (((s.y - cam.y * s.parallax) % spanY) + spanY) % spanY - 80;
+      c.fillStyle = `rgba(218, 162, 68, ${s.alpha})`;
+      c.fillRect(sx, sy, s.size, s.size);
+    }
+
+    const shX = (Math.random() - 0.5) * 2 * shakeMag;
+    const shY = (Math.random() - 0.5) * 2 * shakeMag;
+
+    // Subtle ambient velocity streaks when swinging fast / high combo
+    const pSpd = Math.hypot(player.vx, player.vy);
+    if (gameState === STATE.PLAYING && pSpd > 540 && !save.settings.pixelated) {
+      const intensity = Math.min(1, (pSpd - 540) / 720 + swingCombo * 0.04);
+      const vnx = -player.vx / Math.max(1, pSpd);
+      const vny = -player.vy / Math.max(1, pSpd);
       c.save();
-      c.translate(sx, sy);
-      c.rotate(s.rot);
-      c.fillStyle = `rgba(148, 163, 184, ${s.alpha})`;
-      c.fillRect(-s.size * 0.5, -s.size * 0.5, s.size, s.size);
-      c.strokeStyle = `rgba(148, 163, 184, ${s.alpha * 1.4})`;
-      c.lineWidth = 1.5;
-      c.strokeRect(-s.size * 0.5, -s.size * 0.5, s.size, s.size);
+      c.strokeStyle = swingCombo >= 9 ? '#ff4fd8' : swingCombo >= 6 ? '#facc15' : '#67e8f9';
+      c.globalAlpha = 0.14 * intensity;
+      c.lineWidth = 2;
+      const streakCount = 6 + Math.min(8, swingCombo);
+      for (let i = 0; i < streakCount; i++) {
+        const sx = ((i * 211 + timeElapsed * -player.vx * 0.45) % w + w) % w;
+        const sy = ((i * 157 + timeElapsed * -player.vy * 0.45) % h + h) % h;
+        const sl = 34 + intensity * 68;
+        c.beginPath();
+        c.moveTo(sx, sy);
+        c.lineTo(sx + vnx * sl, sy + vny * sl);
+        c.stroke();
+      }
       c.restore();
     }
 
-    // Subtle world grid for speed feel (scaled with camera zoom)
-    const grid = 128 * zoom;
-    const ox = -((cam.x * zoom - w * 0.5) % grid + grid) % grid;
-    const oy = -((cam.y * zoom - h * 0.5) % grid + grid) % grid;
-    c.strokeStyle = 'rgba(255, 255, 255, 0.025)';
-    c.lineWidth = 1;
-    c.beginPath();
-    for (let gx = ox; gx < w; gx += grid) {
-      c.moveTo(gx, 0);
-      c.lineTo(gx, h);
+    // Very subtle vertical center divider marking Left / Right click halves during play
+    if (gameState === STATE.PLAYING) {
+      c.save();
+      c.strokeStyle = 'rgba(255, 255, 255, 0.05)';
+      c.lineWidth = 1.5;
+      c.setLineDash([8, 12]);
+      c.beginPath();
+      c.moveTo(w * 0.5, 0);
+      c.lineTo(w * 0.5, h);
+      c.stroke();
+      c.setLineDash([]);
+      c.restore();
     }
-    for (let gy = oy; gy < h; gy += grid) {
-      c.moveTo(0, gy);
-      c.lineTo(w, gy);
-    }
-    c.stroke();
 
-    // Camera transform with subtle high-speed zoom-out and screen shake
-    const shX = (Math.random() - 0.5) * 2 * shakeMag;
-    const shY = (Math.random() - 0.5) * 2 * shakeMag;
     c.save();
     c.translate(w * 0.5 + shX, h * 0.5 + shY);
+    if (cam.roll) c.rotate(cam.roll);
     c.scale(zoom, zoom);
     c.translate(-cam.x, -cam.y);
 
-    // Optional grapple range ring (very subtle) when playing before first grapple or holding hover
-    if (gameState === STATE.PLAYING && aimTarget) {
-      const d = Math.hypot(aimTarget.x - player.x, aimTarget.y - player.y);
+    // Subtle dashed aim indicator & corner brackets around next valid cube
+    if (gameState === STATE.PLAYING && rope.state === 'idle' && aimTarget) {
+      const ropeCol = save.upgrades.laserRope ? '#67e8f9' : getRopeStyle().color;
       c.save();
-      c.strokeStyle = save.upgrades.laserRope ? 'rgba(34, 211, 238, 0.22)' : 'rgba(124, 196, 255, 0.2)';
+      c.globalAlpha = 0.22;
+      c.strokeStyle = ropeCol;
       c.lineWidth = 2;
-      c.setLineDash([7, 8]);
+      c.setLineDash([7, 9]);
       c.beginPath();
       c.moveTo(player.x, player.y);
       c.lineTo(aimTarget.x, aimTarget.y);
@@ -2591,133 +3081,136 @@
       c.setLineDash([]);
       c.restore();
 
-      // Corner bracket reticle around locked target
       const hs = aimTarget.size * 0.5 + 8 + Math.sin(timeElapsed * 10) * 2;
-      const cl = 10;
-      c.strokeStyle = save.upgrades.laserRope ? '#67e8f9' : '#7cc4ff';
-      c.lineWidth = 3;
+      const cl = 9;
+      c.strokeStyle = ropeCol;
+      c.lineWidth = 2.6;
       c.beginPath();
-      // Top-left
       c.moveTo(aimTarget.x - hs, aimTarget.y - hs + cl);
       c.lineTo(aimTarget.x - hs, aimTarget.y - hs);
       c.lineTo(aimTarget.x - hs + cl, aimTarget.y - hs);
-      // Top-right
       c.moveTo(aimTarget.x + hs - cl, aimTarget.y - hs);
       c.lineTo(aimTarget.x + hs, aimTarget.y - hs);
       c.lineTo(aimTarget.x + hs, aimTarget.y - hs + cl);
-      // Bottom-left
       c.moveTo(aimTarget.x - hs, aimTarget.y + hs - cl);
       c.lineTo(aimTarget.x - hs, aimTarget.y + hs);
       c.lineTo(aimTarget.x - hs + cl, aimTarget.y + hs);
-      // Bottom-right
       c.moveTo(aimTarget.x + hs - cl, aimTarget.y + hs);
       c.lineTo(aimTarget.x + hs, aimTarget.y + hs);
       c.lineTo(aimTarget.x + hs, aimTarget.y + hs - cl);
       c.stroke();
-
-      // Faint range fade cue if near max range
-      if (d > getMaxRopeRange() * 0.85) {
-        c.fillStyle = 'rgba(255,255,255,0.06)';
-        c.fillRect(aimTarget.x - hs, aimTarget.y - hs, hs * 2, hs * 2);
-      }
     }
 
-    // Launch Pad
+    // Launch pad before first grapple (subtle emissive docking strip!)
     if (launchPad) {
-      c.fillStyle = '#1e293b';
+      c.fillStyle = '#0e0f12';
       c.fillRect(launchPad.x - launchPad.w * 0.5, launchPad.y - launchPad.h * 0.5, launchPad.w, launchPad.h);
-      c.strokeStyle = '#7cc4ff';
+      c.strokeStyle = '#38bdf8';
       c.lineWidth = 2.5;
       c.strokeRect(launchPad.x - launchPad.w * 0.5, launchPad.y - launchPad.h * 0.5, launchPad.w, launchPad.h);
-      c.fillStyle = 'rgba(124, 196, 255, 0.35)';
-      c.fillRect(launchPad.x - launchPad.w * 0.5 + 4, launchPad.y - launchPad.h * 0.5 + 2, launchPad.w - 8, 4);
+      c.fillStyle = 'rgba(56, 189, 248, 0.25)';
+      c.fillRect(launchPad.x - launchPad.w * 0.5 + 8, launchPad.y - launchPad.h * 0.5 + 3, launchPad.w - 16, 3);
     }
 
-    // Blocks
+    // Hollow / outlined cubes with soft spaceport bloom
     for (let i = 0; i < blocks.length; i++) {
       const b = blocks[i];
       if (b.dead) continue;
-      // Zoom-aware frustum cull
-      if (Math.abs(b.x - cam.x) > w * 0.65 * invZoom + 80 || Math.abs(b.y - cam.y) > h * 0.65 * invZoom + 80) continue;
+      if (Math.abs(b.x - cam.x) > w * 0.72 * invZoom + 90 || Math.abs(b.y - cam.y) > h * 0.72 * invZoom + 90) continue;
       drawBlock(c, b);
     }
 
-    // Grappling Rope or Laser Beam
-    if (rope.active) {
-      if (save.upgrades.laserRope && gameState !== STATE.TITLE) {
+    // Physical Grapple Projectile, Slack Curve, Tension Glow & Laser Beam!
+    if (rope.state !== 'idle') {
+      const rStyle = getRopeStyle();
+      const dx = rope.x - player.x;
+      const dy = rope.y - player.y;
+      const dist = Math.max(1, Math.hypot(dx, dy));
+      const pnx = -dy / dist, pny = dx / dist;
+      const isSlack = rope.state === 'attached' && dist < rope.length - 6;
+      const sag = isSlack ? Math.min(44, (rope.length - dist) * 0.45) : 0;
+      const twangAmp = rope.twang * Math.sin(timeElapsed * 55) * 8;
+      const mx = (player.x + rope.x) * 0.5 + pnx * twangAmp;
+      const my = (player.y + rope.y) * 0.5 + pny * twangAmp + sag;
+
+      if (rope.state === 'attached' && save.upgrades.laserRope && gameState !== STATE.TITLE) {
         c.save();
-        c.lineCap = 'square';
-        // Outer cyan glow
-        c.strokeStyle = 'rgba(34, 211, 238, 0.32)';
-        c.lineWidth = 18 + Math.sin(timeElapsed * 42) * 3;
+        c.strokeStyle = 'rgba(34, 211, 238, 0.36)';
+        c.lineWidth = 15 + rope.tension * 5 + Math.sin(timeElapsed * 42) * 2;
         c.beginPath();
         c.moveTo(player.x, player.y);
         c.lineTo(rope.x, rope.y);
         c.stroke();
-        // Mid beam
-        c.strokeStyle = '#22d3ee';
-        c.lineWidth = 8;
+
+        c.strokeStyle = rStyle.color;
+        c.lineWidth = 6.5;
         c.beginPath();
         c.moveTo(player.x, player.y);
         c.lineTo(rope.x, rope.y);
         c.stroke();
-        // White hot core
-        c.strokeStyle = '#f0fdfa';
-        c.lineWidth = 3;
+
+        c.strokeStyle = '#ffffff';
+        c.lineWidth = 2.4;
         c.beginPath();
         c.moveTo(player.x, player.y);
         c.lineTo(rope.x, rope.y);
         c.stroke();
         c.restore();
-
-        // Anchor flash square
-        c.fillStyle = '#e0f2fe';
-        c.fillRect(rope.x - 8, rope.y - 8, 16, 16);
       } else {
-        // Crisp elastic rope with subtle spring twang right on latch
-        const rx = rope.x - player.x;
-        const ry = rope.y - player.y;
-        const rLen = Math.max(1, Math.hypot(rx, ry));
-        const pnx = -ry / rLen;
-        const pny = rx / rLen;
-        const twangAmp = rope.twang * Math.sin(timeElapsed * 55) * 9;
-        const mx = (player.x + rope.x) * 0.5 + pnx * twangAmp;
-        const my = (player.y + rope.y) * 0.5 + pny * twangAmp;
-
-        c.strokeStyle = '#090b10';
-        c.lineWidth = 7;
+        const lineW = 3.2 + rope.tension * 1.4;
+        if (!save.settings.pixelated) {
+          c.strokeStyle = rStyle.glow;
+          c.lineWidth = 8 + rope.tension * 4;
+          c.beginPath();
+          c.moveTo(player.x, player.y);
+          if (isSlack || rope.twang > 0.05) c.quadraticCurveTo(mx, my, rope.x, rope.y);
+          else c.lineTo(rope.x, rope.y);
+          c.stroke();
+        }
+        c.strokeStyle = rope.tension > 0.65 ? '#ffffff' : rStyle.color;
+        c.lineWidth = lineW;
         c.beginPath();
         c.moveTo(player.x, player.y);
-        if (rope.twang > 0.05) c.quadraticCurveTo(mx, my, rope.x, rope.y);
+        if (isSlack || rope.twang > 0.05) c.quadraticCurveTo(mx, my, rope.x, rope.y);
         else c.lineTo(rope.x, rope.y);
         c.stroke();
-
-        c.strokeStyle = '#e2e8f0';
-        c.lineWidth = 3.5;
-        c.beginPath();
-        c.moveTo(player.x, player.y);
-        if (rope.twang > 0.05) c.quadraticCurveTo(mx, my, rope.x, rope.y);
-        else c.lineTo(rope.x, rope.y);
-        c.stroke();
-
-        // Anchor claw square
-        c.fillStyle = '#f8fafc';
-        c.fillRect(rope.x - 6, rope.y - 6, 12, 12);
-        c.strokeStyle = '#090b10';
-        c.lineWidth = 2;
-        c.strokeRect(rope.x - 6, rope.y - 6, 12, 12);
       }
+
+      // Visible Grappling Hook Claw / Projectile Head!
+      const hAngle = Math.atan2(dy, dx);
+      c.save();
+      c.translate(rope.x, rope.y);
+      c.rotate(hAngle);
+      c.fillStyle = '#ffffff';
+      if (rope.state === 'firing') {
+        // Pointed hook projectile head flying through space
+        c.beginPath();
+        c.moveTo(9, 0);
+        c.lineTo(-5, -6);
+        c.lineTo(-2, 0);
+        c.lineTo(-5, 6);
+        c.closePath();
+        c.fill();
+      } else {
+        // Embedded anchor pin on impact point
+        c.fillRect(-5, -5, 10, 10);
+      }
+      c.restore();
     }
 
-    // Player Velocity Trail
+    // Player Velocity Trail (shifts tint upward with swing combo!)
+    const skin = getSkin();
     for (let i = 0; i < trail.length; i++) {
       const tr = trail[i];
-      drawMorphedBox(c, tr.x, tr.y, tr.size * 0.92, tr.vx, tr.vy, 0, `rgba(46, 139, 255, ${tr.alpha})`, tr.tilt || 0);
+      c.save();
+      c.globalAlpha = tr.alpha;
+      drawMorphedBox(c, tr.x, tr.y, tr.size * 0.9, tr.vx, tr.vy, 0, tr.color || skin.fill, tr.tilt || 0);
+      c.restore();
     }
 
-    // Player Square (blue with derpy smiley face!)
+    // Player Cube
     if (!(player.invuln > 0 && Math.floor(timeElapsed * 20) % 2 === 0)) {
-      drawPlayer(c);
+      drawPlayer(c, skin);
     }
 
     // Bullets
@@ -2727,10 +3220,10 @@
       c.fillStyle = bul.color;
       c.fillRect(bul.x - hs, bul.y - hs, bul.size, bul.size);
       c.fillStyle = bul.core;
-      c.fillRect(bul.x - hs * 0.45, bul.y - hs * 0.45, bul.size * 0.45, bul.size * 0.45);
+      c.fillRect(bul.x - hs * 0.4, bul.y - hs * 0.4, bul.size * 0.4, bul.size * 0.4);
     }
 
-    // Particles (all squares!)
+    // Square Particles
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
       const a = Math.max(0, Math.min(1, p.life / Math.min(0.4, p.maxLife)));
@@ -2743,20 +3236,20 @@
       c.restore();
     }
 
-    // Lava Hazard Surface
+    // Bold Flat Orange Lava Hazard (matches Dead Menu screenshot!)
     drawLava(c, w, h);
 
-    // Floating Damage / Point / Cash Numbers
+    // Floating point/cash/damage numbers
     for (let i = 0; i < floatTexts.length; i++) {
       const f = floatTexts[i];
       const alpha = Math.max(0, Math.min(1, f.life / (f.maxLife * 0.65)));
       c.save();
       c.globalAlpha = alpha;
-      c.font = `900 ${Math.round(18 * f.scale)}px "Trebuchet MS", system-ui, sans-serif`;
+      c.font = `italic 900 ${Math.round(18 * f.scale)}px "Arial Black", system-ui, sans-serif`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.lineWidth = 4;
-      c.strokeStyle = '#07090e';
+      c.lineWidth = 3.5;
+      c.strokeStyle = '#000000';
       c.strokeText(f.text, f.x, f.y);
       c.fillStyle = f.color;
       c.fillText(f.text, f.x, f.y);
@@ -2765,18 +3258,17 @@
 
     c.restore();
 
-    // Screen-space damage & money flashes
+    // Screen flashes
     if (damageFlash > 0) {
       c.fillStyle = `rgba(239, 68, 68, ${damageFlash * 0.34})`;
       c.fillRect(0, 0, w, h);
     }
     if (moneyFlash > 0) {
-      c.fillStyle = `rgba(250, 204, 21, ${moneyFlash * 0.14})`;
+      c.fillStyle = `rgba(244, 208, 63, ${moneyFlash * 0.14})`;
       c.fillRect(0, 0, w, h);
     }
-    // Scorching edge vignette when close to or dipping into lava
     if (player.submergedFrac > 0) {
-      c.fillStyle = `rgba(255, 80, 0, ${0.18 + player.submergedFrac * 0.36})`;
+      c.fillStyle = `rgba(241, 97, 46, ${0.18 + player.submergedFrac * 0.32})`;
       c.fillRect(0, 0, w, h);
     }
   }
@@ -2785,78 +3277,60 @@
     const hs = b.size * 0.5;
     const isAnchored = rope.active && rope.blockId === b.id;
 
-    let fill = '#8b5cf6', light = '#c4b5fd', dark = '#4c1d95';
-    if (b.type === 'red') {
-      fill = '#ef4444'; light = '#fca5a5'; dark = '#7f1d1d';
-    } else if (b.type === 'green') {
-      fill = '#22c55e'; light = '#86efac'; dark = '#14532d';
-    } else if (b.type === 'money') {
-      fill = '#facc15'; light = '#fef9c3'; dark = '#854d0e';
-    }
+    let stroke = '#d946ef';
+    let inner = '#18181d';
+    if (b.type === 'red') stroke = '#ef4444';
+    else if (b.type === 'green') stroke = '#22c55e';
+    else if (b.type === 'money') stroke = '#f4d03f';
 
     c.save();
     c.translate(b.x, b.y);
+    if (b.rot) c.rotate(b.rot);
     if (isAnchored) {
-      const s = 1.07 + Math.sin(timeElapsed * 24) * 0.03;
+      const s = 1.07 + Math.sin(timeElapsed * 20) * 0.02;
       c.scale(s, s);
     } else if (b.type === 'money' || b.type === 'green') {
       const s = 1 + Math.sin(b.pulse) * 0.035;
       c.scale(s, s);
     }
 
-    // Hard offset arcade shadow
-    c.fillStyle = 'rgba(0, 0, 0, 0.45)';
-    c.fillRect(-hs + 4, -hs + 5, b.size, b.size);
+    // Subtle emissive bloom halo around hollow cubes in GOOD graphics mode
+    if (!save.settings.pixelated) {
+      c.save();
+      c.globalAlpha = isAnchored ? 0.28 : 0.14;
+      c.fillStyle = stroke;
+      c.fillRect(-hs - 6, -hs - 6, b.size + 12, b.size + 12);
+      c.restore();
+    }
 
-    // Base square
-    c.fillStyle = fill;
+    // Bold square outline with dark hollow center
+    const bw = Math.max(5, Math.round(b.size * 0.16));
+    c.fillStyle = isAnchored ? '#ffffff' : stroke;
     c.fillRect(-hs, -hs, b.size, b.size);
 
-    // Top-left bevel highlight
-    c.fillStyle = light;
-    c.globalAlpha = 0.45;
-    c.fillRect(-hs, -hs, b.size, 5);
-    c.fillRect(-hs, -hs, 5, b.size);
-    c.globalAlpha = 1;
+    c.fillStyle = inner;
+    c.fillRect(-hs + bw, -hs + bw, b.size - bw * 2, b.size - bw * 2);
 
-    // Bottom-right bevel shade
-    c.fillStyle = dark;
-    c.globalAlpha = 0.55;
-    c.fillRect(-hs, hs - 5, b.size, 5);
-    c.fillRect(hs - 5, -hs, 5, b.size);
-    c.globalAlpha = 1;
-
-    // Outer crisp border
-    c.strokeStyle = isAnchored ? '#ffffff' : dark;
-    c.lineWidth = isAnchored ? 3.5 : 2.5;
-    c.strokeRect(-hs, -hs, b.size, b.size);
-
-    // Distinct non-hue-only symbols per block type
+    // Distinct type symbols inside hollow center
     if (b.type === 'red') {
-      const r = hs * 0.42;
-      c.strokeStyle = '#fef2f2';
-      c.lineWidth = 4;
+      const r = hs * 0.36;
+      c.strokeStyle = '#ef4444';
+      c.lineWidth = 3.2;
       c.beginPath();
-      c.moveTo(-r, -r);
-      c.lineTo(r, r);
-      c.moveTo(r, -r);
-      c.lineTo(-r, r);
+      c.moveTo(-r, -r); c.lineTo(r, r);
+      c.moveTo(r, -r); c.lineTo(-r, r);
       c.stroke();
     } else if (b.type === 'green') {
-      // Silly excited Green Boi face
-      c.fillStyle = '#052e16';
-      c.fillRect(-8, -6, 5, 5);
-      c.fillRect(3, -6, 5, 5);
-      c.fillRect(-7, 4, 14, 4);
-      c.fillStyle = '#dcfce7';
-      c.fillRect(-5, 5, 3, 2);
-      c.fillRect(2, 5, 3, 2);
+      c.fillStyle = '#22c55e';
+      c.fillRect(-7, -6, 4, 4);
+      c.fillRect(3, -6, 4, 4);
+      c.fillRect(-6, 4, 12, 3);
     } else if (b.type === 'money') {
-      c.font = `900 ${Math.round(b.size * 0.58)}px "Trebuchet MS", system-ui, sans-serif`;
+      c.font = `900 ${Math.round(b.size * 0.46)}px "Arial Black", system-ui, sans-serif`;
       c.textAlign = 'center';
       c.textBaseline = 'middle';
-      c.fillStyle = '#422006';
-      c.fillText('$', 0, 2);
+      c.fillStyle = '#f4d03f';
+      c.fillText('$', 0, 1);
     }
 
     c.restore();
@@ -2883,11 +3357,11 @@
     c.restore();
   }
 
-  function drawPlayer(c) {
+  function drawPlayer(c, skin) {
     const size = player.size;
     const hs = size * 0.5;
     const speed = Math.hypot(player.vx, player.vy);
-    const stretch = Math.min(0.6, speed * 0.0005) + player.impactStretch;
+    const stretch = Math.min(0.62, speed * (save.settings.evenWorse ? 0.00068 : 0.0005)) + player.impactStretch;
     const scaleX = 1 + stretch;
     const scaleY = 1 / Math.sqrt(scaleX);
     const angle = speed > 45 ? Math.atan2(player.vy, player.vx) : 0;
@@ -2895,7 +3369,6 @@
     c.save();
     c.translate(player.x, player.y);
 
-    // Velocity squash-and-stretch + smooth rotational tilt into movement direction
     if (speed > 45) {
       c.rotate(angle);
       c.scale(scaleX, scaleY);
@@ -2903,38 +3376,40 @@
     }
     c.rotate(player.tilt);
 
-    // Drop shadow
-    c.fillStyle = 'rgba(0, 0, 0, 0.48)';
-    c.fillRect(-hs + 4, -hs + 5, size, size);
+    // Subtle emissive halo around player cube (intensifies with swing combo!)
+    if (!save.settings.pixelated) {
+      const comboGlowCol = swingCombo >= 9 ? '#ff4fd8' : swingCombo >= 6 ? '#facc15' : swingCombo >= 3 ? '#38bdf8' : skin.fill;
+      const haloPad = 7 + Math.min(10, swingCombo * 0.9);
+      c.save();
+      c.globalAlpha = Math.min(0.42, 0.2 + swingCombo * 0.022);
+      c.fillStyle = comboGlowCol;
+      c.fillRect(-hs - haloPad, -hs - haloPad, size + haloPad * 2, size + haloPad * 2);
+      c.restore();
+    }
 
-    // Iconic Blue Square body
-    c.fillStyle = '#2e8bff';
+    // Simple flat square body with subtle bevel highlight matching Bad Game art
+    c.fillStyle = skin.fill;
     c.fillRect(-hs, -hs, size, size);
 
-    // Top-left bevel
-    c.fillStyle = '#93c5fd';
-    c.fillRect(-hs, -hs, size, 5);
-    c.fillRect(-hs, -hs, 5, size);
+    c.fillStyle = skin.light;
+    c.globalAlpha = 0.4;
+    c.fillRect(-hs, -hs, size, 4);
+    c.fillRect(-hs, -hs, 4, size);
+    c.globalAlpha = 1;
 
-    // Bottom-right shade
-    c.fillStyle = '#1453b8';
-    c.fillRect(-hs, hs - 5, size, 5);
-    c.fillRect(hs - 5, -hs, 5, size);
-
-    // Crisp outline (slight white glow when THICC!)
-    c.strokeStyle = save.upgrades.thicc && gameState !== STATE.TITLE ? '#e0f2fe' : '#0b2a66';
-    c.lineWidth = save.upgrades.thicc && gameState !== STATE.TITLE ? 3.5 : 2.5;
+    c.strokeStyle = save.upgrades.thicc && gameState !== STATE.TITLE ? '#ffffff' : skin.dark;
+    c.lineWidth = save.upgrades.thicc && gameState !== STATE.TITLE ? 3 : 2;
     c.strokeRect(-hs, -hs, size, size);
 
-    // Derpy Smiley Face!
+    // Goofy derpy smiley face!
     const fScale = size / 38;
     c.scale(fScale, fScale);
     const lx = player.lookX;
     const ly = player.lookY;
+    const cursed = save.settings.evenWorse && gameState === STATE.PLAYING;
 
     if (player.faceMood === 'hurt') {
-      // X _ X face
-      c.strokeStyle = '#07152e';
+      c.strokeStyle = skin.face;
       c.lineWidth = 2.6;
       c.beginPath();
       c.moveTo(-10, -8); c.lineTo(-4, -2);
@@ -2946,41 +3421,37 @@
       c.arc(0, 10, 5, Math.PI, 0, false);
       c.stroke();
     } else {
-      // Goofy asymmetrical blinking eyes
       const blinking = player.blinkTimer < 0;
-      c.fillStyle = '#07152e';
+      c.fillStyle = skin.face;
       if (blinking) {
         c.fillRect(-10 + lx, -5 + ly, 7, 2.5);
         c.fillRect(4 + lx, -4 + ly, 6, 2.5);
       } else {
-        // Left eye slightly bigger/higher for peak Dani derpiness
-        c.fillRect(-10.5 + lx, -9 + ly, 6, 6.5);
-        c.fillRect(4.5 + lx, -7.5 + ly, 5.5, 5.5);
-        // Tiny white specular dots
-        c.fillStyle = '#e0f2fe';
-        c.fillRect(-9.5 + lx, -8 + ly, 2, 2);
+        const es = cursed ? 7.2 : 6;
+        c.fillRect(-10.5 + lx, -9 + ly, es, es + 0.5);
+        c.fillRect(4.5 + lx, -7.5 + ly, es - 0.5, es - 0.5);
+        c.fillStyle = '#ffffff';
+        c.fillRect(-9 + lx, -8 + ly, 2, 2);
         c.fillRect(5.5 + lx, -6.5 + ly, 2, 2);
       }
 
-      // Mouth
-      c.strokeStyle = '#07152e';
+      c.strokeStyle = skin.face;
       c.lineWidth = 2.6;
       c.lineCap = 'round';
-      if (player.faceMood === 'panic') {
-        c.fillStyle = '#07152e';
-        c.fillRect(-4 + lx * 0.4, 3 + ly * 0.4, 8, 8);
+      if (player.faceMood === 'panic' || cursed) {
+        c.fillStyle = skin.face;
+        const jx = cursed ? (Math.random() - 0.5) * 1.6 : 0;
+        c.fillRect(-5 + lx * 0.4 + jx, 3 + ly * 0.4, 10, cursed ? 9 : 7);
       } else if (player.faceMood === 'grapple') {
-        // Derpy open excited grin
         c.beginPath();
         c.moveTo(-8 + lx * 0.5, 4 + ly * 0.4);
         c.lineTo(8 + lx * 0.5, 2 + ly * 0.4);
         c.lineTo(5 + lx * 0.5, 10 + ly * 0.4);
         c.lineTo(-6 + lx * 0.5, 10 + ly * 0.4);
         c.closePath();
-        c.fillStyle = '#07152e';
+        c.fillStyle = skin.face;
         c.fill();
       } else {
-        // Crooked happy derpy smile
         c.beginPath();
         c.moveTo(-9 + lx * 0.5, 4 + ly * 0.4);
         c.quadraticCurveTo(0 + lx * 0.5, 13 + ly * 0.4, 9 + lx * 0.5, 2.5 + ly * 0.4);
@@ -2993,56 +3464,16 @@
 
   function drawLava(c, w, h) {
     const invZoom = 1 / Math.max(0.7, cam.zoom || 1);
-    const left = cam.x - w * 0.65 * invZoom;
-    const right = cam.x + w * 0.65 * invZoom;
-    const bottom = cam.y + h * 0.65 * invZoom + 360;
+    const left = cam.x - w * 0.72 * invZoom;
+    const right = cam.x + w * 0.72 * invZoom;
+    const bottom = cam.y + h * 0.72 * invZoom + 420;
     if (lavaY > bottom) return;
 
-    // Bubbling top crust path
-    const step = 28;
-    c.beginPath();
-    c.moveTo(left, bottom);
-    for (let x = left; x <= right + step; x += step) {
-      const wave =
-        Math.sin(x * 0.022 + timeElapsed * 3.8) * 6 +
-        Math.cos(x * 0.055 - timeElapsed * 5.2) * 3;
-      c.lineTo(x, lavaY + wave);
-    }
-    c.lineTo(right + step, bottom);
-    c.closePath();
-
-    const grad = c.createLinearGradient(0, lavaY - 12, 0, lavaY + 260);
-    grad.addColorStop(0, '#ffd000');
-    grad.addColorStop(0.14, '#ff7b00');
-    grad.addColorStop(0.45, '#ff3300');
-    grad.addColorStop(1, '#7a0e00');
-    c.fillStyle = grad;
-    c.fill();
-
-    // Bright molten crust line
-    c.strokeStyle = '#fff199';
-    c.lineWidth = 4;
-    c.beginPath();
-    for (let x = left; x <= right + step; x += step) {
-      const wave =
-        Math.sin(x * 0.022 + timeElapsed * 3.8) * 6 +
-        Math.cos(x * 0.055 - timeElapsed * 5.2) * 3;
-      if (x === left) c.moveTo(x, lavaY + wave);
-      else c.lineTo(x, lavaY + wave);
-    }
-    c.stroke();
-
-    // Square molten bubbles bobbing on surface
-    for (let i = 0; i < lavaBubbles.length; i++) {
-      const lb = lavaBubbles[i];
-      const span = w * 1.25 * invZoom;
-      const bx = cam.x - span * 0.5 + (((lb.offset + timeElapsed * 18) % span) + span) % span;
-      const lift = Math.max(0, Math.sin(timeElapsed * lb.speed * 3 + lb.phase));
-      const bs = lb.size * (0.4 + lift * 0.7);
-      const by = lavaY - lift * 10 + 18;
-      c.fillStyle = lift > 0.7 ? '#fef08a' : '#ff9900';
-      c.fillRect(bx - bs * 0.5, by - bs * 0.5, bs, bs);
-    }
+    // Completely flat, stationary orange-red hazard bar (no rising or wave animation!)
+    c.fillStyle = '#f1612e';
+    c.fillRect(left, lavaY, right - left, bottom - lavaY);
+    c.fillStyle = '#ff8447';
+    c.fillRect(left, lavaY, right - left, 5);
   }
 
   function render() {
@@ -3066,52 +3497,67 @@
   }
 
   // =========================================================================
-  // 10. UI RENDERING & STATE TRANSITIONS
+  // 10. UI RENDERING, SHOP, OUTFITS, SETTINGS, DEAD MENU & PARODY AD
   // =========================================================================
+  function heartSvg(filled) {
+    return `<svg class="heart-svg${filled ? '' : ' empty'}" viewBox="0 0 24 24" fill="${filled ? '#ef4444' : 'none'}" stroke="#ef4444" stroke-width="2.2"><path d="M12 20.5s-7.4-4.6-7.4-10C4.6 7.4 7 5 9.9 5c1.5 0 2.7.8 2.1 2.1 0 0 .6-2.1 2.1-2.1 2.9 0 5.3 2.4 5.3 5.5 0 5.4-7.4 10-7.4 10z"/></svg>`;
+  }
+
   function updateMuteIcon() {
     elMuteIconHud.innerHTML = save.settings.sfx
-      ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none"></path><path d="M18.8 5.2a9.5 9.5 0 0 1 0 13.6" fill="none"></path>`
+      ? `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><path d="M15.5 8.5a5 5 0 0 1 0 7" fill="none"></path>`
       : `<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"></polygon><line x1="16" y1="9" x2="22" y2="15"></line><line x1="22" y1="9" x2="16" y2="15"></line>`;
   }
 
   function updateHud() {
-    // HP squares
     let hpHtml = '';
     for (let i = 0; i < player.maxHp; i++) {
-      hpHtml += `<div class="hp-sq${i >= player.hp ? ' empty' : ''}"></div>`;
+      hpHtml += heartSvg(i < player.hp);
     }
     elHpBar.innerHTML = hpHtml;
-    elHpLabel.textContent = `HP ${Math.max(0, player.hp)} / ${player.maxHp}`;
+    elHpLabel.textContent = `HP ${Math.max(0, player.hp)}/${player.maxHp}`;
+    elHudModTag.classList.toggle('hidden', !save.settings.evenWorse);
 
-    elHudScore.textContent = score.toLocaleString();
-    elHudHeight.textContent = `${peakAltitude}m · Best ${Math.max(save.highScore, score).toLocaleString()}`;
     elHudMoney.textContent = `$${(save.money + runCashFromCubes).toLocaleString()}`;
+    elHudScore.textContent = `${score.toLocaleString()} pts · ${distanceMeters}m`;
+    elHudLevel.textContent = `LV ${save.level}`;
 
-    const active = combo > 0;
-    const isHot = combo >= 5;
+    const displayCombo = Math.max(combo, swingCombo);
+    const active = displayCombo > 0;
+    const tierCol = swingCombo >= 9 ? '#ff4fd8' : swingCombo >= 6 ? '#facc15' : swingCombo >= 3 ? '#67e8f9' : '#ff4fd8';
     elComboWrap.classList.toggle('active', active);
-    elComboWrap.classList.toggle('hot', isHot);
-    elComboText.textContent = active ? `x${combo}` : 'x1';
-    const pct = active ? Math.max(0, Math.min(100, (comboTimer / getComboDuration()) * 100)) : 0;
+    elComboText.textContent = swingCombo >= 2 ? `SWING x${swingCombo}` : (active ? `x${displayCombo}` : 'x1');
+    elComboText.style.color = active ? tierCol : '#ff4fd8';
+    elComboFill.style.background = active ? tierCol : '#ff4fd8';
+    const pct = pendingSwingRelease
+      ? Math.max(0, Math.min(100, (swingWindowTimer / getSwingComboWindow()) * 100))
+      : (combo > 0 ? Math.max(0, Math.min(100, (comboTimer / getComboDuration()) * 100)) : (swingCombo > 0 ? 100 : 0));
     elComboFill.style.width = `${pct}%`;
-    if (comboPulse > 0) {
-      elComboWrap.style.transform = `scale(${1 + comboPulse * 0.22})`;
-    } else {
-      elComboWrap.style.transform = 'scale(1)';
-    }
+    elComboWrap.style.transform = comboPulse > 0 ? `scale(${1 + comboPulse * 0.22})` : 'scale(1)';
   }
 
   function updateTitleStats() {
     elTitleBest.textContent = save.highScore.toLocaleString();
+    elTitleLevel.textContent = String(save.level);
     elTitleMoney.textContent = save.money.toLocaleString();
+    elBtnToggleModTitle.textContent = `EVEN WORSE: ${save.settings.evenWorse ? 'ON' : 'OFF'}`;
+    elBtnToggleModTitle.classList.toggle('mod-on', save.settings.evenWorse);
   }
 
   function hideAllOverlays() {
     elTitle.classList.add('hidden');
     elShop.classList.add('hidden');
+    elOutfit.classList.add('hidden');
     elSettings.classList.add('hidden');
     elPause.classList.add('hidden');
     elGameOver.classList.add('hidden');
+    elAdScreen.classList.add('hidden');
+  }
+
+  function showTitleToast(msg) {
+    elTitleToast.textContent = msg;
+    elTitleToast.classList.add('show');
+    toastTimer = 1.9;
   }
 
   function openTitle() {
@@ -3140,7 +3586,7 @@
     if (gameState !== STATE.PLAYING) return;
     gameState = STATE.PAUSED;
     pointerDown = false;
-    spaceDown = false;
+    activeTouchId = null;
     elPause.classList.remove('hidden');
     AudioFX.click();
   }
@@ -3157,35 +3603,112 @@
     gameState = STATE.GAME_OVER;
     releaseRope(false, true);
     pointerDown = false;
-    spaceDown = false;
+    activeTouchId = null;
     elStartTip.classList.add('hidden');
     elHud.classList.add('hidden');
 
     if (reason.includes('lava')) {
       AudioFX.lavaDie();
       spawnBlockParticles(player.x, lavaY + 4, '#ff7b00', 22, 420);
-      spawnBlockParticles(player.x, lavaY + 4, '#2e8bff', 14, 340);
+      spawnBlockParticles(player.x, lavaY + 4, getSkin().fill, 14, 340);
+      // Frame the orange lava bar cleanly along the bottom behind YOU DED!
+      cam.y = Math.min(cam.y, lavaY - viewH * 0.34);
     }
     addShake(18);
 
-    const scoreCash = Math.floor(score * 0.12);
+    const modMult = save.settings.evenWorse ? 2 : 1;
+    const scoreCash = Math.floor(score * 0.14) * (save.settings.evenWorse ? 1 : 1);
     const totalEarned = scoreCash + runCashFromCubes;
     const isNewBest = score > save.highScore;
 
     if (isNewBest) save.highScore = score;
     save.money += totalEarned;
+
+    // XP & Level-Up progression!
+    const xpGained = Math.max(8, Math.floor(runKills * 6 + distanceMeters * 0.55 + score * 0.08) * modMult);
+    save.xp += xpGained;
+    let leveledUp = false;
+    while (save.xp >= xpNeededForLevel(save.level)) {
+      save.xp -= xpNeededForLevel(save.level);
+      save.level += 1;
+      save.money += 60 * save.level;
+      leveledUp = true;
+    }
+    if (leveledUp) AudioFX.levelUp();
+
     persistSave();
 
-    elGoReason.textContent = reason;
-    elGoScore.textContent = score.toLocaleString();
-    elGoBest.textContent = save.highScore.toLocaleString();
-    elGoEarned.textContent = `+$${totalEarned.toLocaleString()}`;
-    elGoNewBest.textContent = isNewBest ? 'New Best Score!' : '';
-    elGoBreakdown.textContent = `Score bonus $${scoreCash.toLocaleString()} · Money cubes $${runCashFromCubes.toLocaleString()} · Bank $${save.money.toLocaleString()}`;
+    const swingLine = bestSwingCombo >= 2 ? `<br>best swing: x${bestSwingCombo}` : '';
+    elGoLeftStats.innerHTML = `kills: +${runKills}<br>distance: +${distanceMeters}m<br>score: +${score.toLocaleString()}${swingLine}`;
+    elGoReason.textContent = save.settings.evenWorse ? `${reason} (EVEN WORSE 2X)` : reason;
+    elGoBest.textContent = `$${save.highScore.toLocaleString()}`;
+    elGoNewBest.textContent = isNewBest ? 'NEW!' : (leveledUp ? 'LEVEL UP!' : '');
+    elGoXpGain.textContent = `+${xpGained}`;
+    elGoLevelText.textContent = `level ${save.level}`;
+    const xpPct = Math.max(4, Math.min(100, (save.xp / xpNeededForLevel(save.level)) * 100));
+    elGoXpFill.style.width = `${xpPct}%`;
+
+    const adBonusCash = 120 + save.level * 40;
+    elWatchAdSub.innerHTML = `+1 LEVEL<br>+$${adBonusCash.toLocaleString()}`;
+    elBtnWatchAd.disabled = adClaimedThisDeath;
+    elBtnWatchAd.style.opacity = adClaimedThisDeath ? '0.4' : '1';
+
+    elGoMoney.textContent = `$${save.money.toLocaleString()}`;
+    elGoBreakdown.textContent = `Run earned +$${totalEarned.toLocaleString()} (score $${scoreCash.toLocaleString()} · cubes $${runCashFromCubes.toLocaleString()})${leveledUp ? ' · level bonus included!' : ''}`;
 
     elGameOver.classList.remove('hidden');
   }
 
+  // Parody Ad Overlay (zero external calls — pure Dani humor!)
+  const AD_QUOTES = [
+    'Sponsored by Milk Gang. Strong bones make your grappling cube 100% less bad (source: trust me bro).',
+    'Breaking news: Wishlist Karlson? Wait wrong game. Anyway here is +1 free level!',
+    'Warning: Drinking lava may reduce HP. Try orange juice instead. Actually no, drink milk.'
+  ];
+
+  function openWatchAd() {
+    if (adClaimedThisDeath) return;
+    AudioFX.click();
+    elGameOver.classList.add('hidden');
+    elAdScreen.classList.remove('hidden');
+    elBtnAdClaim.classList.add('hidden');
+    elAdCopy.textContent = AD_QUOTES[Math.floor(Math.random() * AD_QUOTES.length)];
+
+    let left = 3;
+    elAdTimer.textContent = `${left}s...`;
+    if (adInterval) clearInterval(adInterval);
+    adInterval = setInterval(() => {
+      left -= 1;
+      if (left <= 0) {
+        clearInterval(adInterval);
+        adInterval = null;
+        elAdTimer.textContent = 'DONE!';
+        elBtnAdClaim.classList.remove('hidden');
+      } else {
+        elAdTimer.textContent = `${left}s...`;
+      }
+    }, 850);
+  }
+
+  function claimAdReward() {
+    if (adClaimedThisDeath) return;
+    adClaimedThisDeath = true;
+    const bonusCash = 120 + save.level * 40;
+    save.level += 1;
+    save.money += bonusCash;
+    persistSave();
+    AudioFX.levelUp();
+
+    elGoLevelText.textContent = `level ${save.level}`;
+    elGoMoney.textContent = `$${save.money.toLocaleString()}`;
+    elGoNewBest.textContent = '+1 LEVEL!';
+    elBtnWatchAd.disabled = true;
+    elBtnWatchAd.style.opacity = '0.4';
+    elAdScreen.classList.add('hidden');
+    elGameOver.classList.remove('hidden');
+  }
+
+  // Shop 4x2 exact square layout
   function renderShop() {
     elShopMoney.textContent = `$${save.money.toLocaleString()}`;
     let html = '';
@@ -3199,68 +3722,78 @@
       const cost = maxed ? 0 : (isMulti ? def.costs[currentLevel] : def.cost);
       const canAfford = !maxed && save.money >= cost;
 
-      let pipsHtml = '';
+      let bottomHtml = '';
       if (isMulti) {
-        pipsHtml = '<div class="tier-pips">';
+        bottomHtml = '<div class="sq-pips">';
         for (let i = 0; i < maxLevel; i++) {
-          pipsHtml += `<div class="pip${i < currentLevel ? ' filled' : ''}"></div>`;
+          bottomHtml += `<div class="sq-pip${i < currentLevel ? ' filled' : ''}"></div>`;
         }
-        pipsHtml += '</div>';
+        bottomHtml += '</div>';
       } else {
-        pipsHtml = `<div class="tier-pips"><div class="pip${val ? ' filled-single' : ''}" style="max-width:44px;"></div></div>`;
+        bottomHtml = `<div class="sq-pips"><div class="sq-check${val ? ' filled' : ''}"></div></div>`;
       }
 
-      const desc = maxed ? def.maxDesc(currentLevel) : def.desc(currentLevel);
-      const btnText = maxed ? (isMulti ? 'Maxed' : 'Owned') : `Buy $${cost.toLocaleString()}`;
-      const btnClass = maxed ? 'btn buy-btn owned-btn' : (canAfford ? 'btn buy-btn can-afford' : 'btn btn-secondary buy-btn');
+      const priceText = maxed ? (isMulti ? 'MAX' : 'OWNED') : `$${cost.toLocaleString()}`;
+      const priceClass = maxed ? 'sq-price owned-tag' : (canAfford ? 'sq-price can-afford' : 'sq-price');
+      const cardClass = maxed ? 'sq-card owned-single' : (canAfford ? 'sq-card' : 'sq-card cannot-afford');
 
       html += `
-        <article class="shop-item${maxed ? ' owned' : ''}">
-          <div class="shop-top">
-            <div class="shop-icon" style="background:${def.bg};">${def.icon}</div>
-            <div class="shop-info">
-              <div class="shop-name-row">
-                <div class="shop-name">${def.name}</div>
-                <div class="shop-tier">${isMulti ? `${currentLevel}/${maxLevel}` : (val ? 'Owned' : 'Locked')}</div>
-              </div>
-              <p class="shop-desc">${desc}</p>
-              ${pipsHtml}
-            </div>
-          </div>
-          <button type="button" class="${btnClass}" data-buy="${def.id}" ${maxed || !canAfford ? 'disabled' : ''}>
-            ${btnText}
+        <div class="sq-slot">
+          <div class="${priceClass}">${priceText}</div>
+          <button type="button" class="${cardClass}" data-buy="${def.id}" aria-label="${def.name} ${priceText}">
+            <div class="sq-icon-area">${def.icon}</div>
+            <div class="sq-name">${def.name}</div>
           </button>
-        </article>
+          ${bottomHtml}
+        </div>
       `;
     }
 
     elShopGrid.innerHTML = html;
     elShopGrid.querySelectorAll('[data-buy]').forEach((btn) => {
-      btn.addEventListener('click', () => buyUpgrade(btn.getAttribute('data-buy')));
+      const id = btn.getAttribute('data-buy');
+      const def = UPGRADE_DEFS.find(u => u.id === id);
+      btn.addEventListener('mouseenter', () => {
+        const val = save.upgrades[id];
+        const lvl = def.multi ? val : (val ? 1 : 0);
+        const maxed = def.multi ? lvl >= def.costs.length : Boolean(val);
+        elShopDesc.textContent = maxed ? def.maxDesc(lvl) : def.desc(lvl);
+      });
+      btn.addEventListener('click', () => buyUpgrade(id));
     });
   }
 
   function buyUpgrade(id) {
-    const def = UPGRADE_DEFS.find((u) => u.id === id);
+    const def = UPGRADE_DEFS.find(u => u.id === id);
     if (!def) return;
     if (def.multi) {
       const lvl = save.upgrades[id];
-      if (lvl >= def.costs.length) return;
+      if (lvl >= def.costs.length) {
+        elShopDesc.textContent = def.maxDesc(lvl);
+        return;
+      }
       const cost = def.costs[lvl];
       if (save.money < cost) {
+        elShopDesc.textContent = `Need $${cost.toLocaleString()} to upgrade ${def.name}.`;
         AudioFX.deny();
         return;
       }
       save.money -= cost;
       save.upgrades[id] = lvl + 1;
+      elShopDesc.textContent = `${def.name} upgraded!`;
     } else {
-      if (save.upgrades[id]) return;
+      if (save.upgrades[id]) {
+        elShopDesc.textContent = def.maxDesc(1);
+        return;
+      }
       if (save.money < def.cost) {
+        elShopDesc.textContent = `Need $${def.cost.toLocaleString()} to unlock ${def.name}.`;
         AudioFX.deny();
         return;
       }
       save.money -= def.cost;
       save.upgrades[id] = true;
+      elShopDesc.textContent = `${def.name} unlocked!`;
     }
     persistSave();
     AudioFX.buy();
@@ -3271,23 +3804,145 @@
   function openShop(from) {
     returnOverlay = from;
     hideAllOverlays();
+    elShopDesc.textContent = 'Click any box to buy an upgrade.';
     renderShop();
     elShop.classList.remove('hidden');
     AudioFX.click();
   }
 
+  // Outfit / Customize 4x2 exact square layout
+  function renderOutfits() {
+    elOutfitMoney.textContent = `$${save.money.toLocaleString()}`;
+    let html = '';
+
+    for (const s of SKIN_DEFS) {
+      const owned = save.outfits.skins.includes(s.id);
+      const active = save.outfits.activeSkin === s.id;
+      const canAfford = !owned && save.money >= s.cost;
+      const priceText = owned ? (active ? '' : '') : `$${s.cost.toLocaleString()}`;
+      const priceClass = canAfford ? 'sq-price can-afford' : 'sq-price';
+      html += `
+        <div class="sq-slot">
+          <div class="${priceClass}">${priceText}</div>
+          <button type="button" class="sq-card${active ? ' selected' : (!owned && !canAfford ? ' cannot-afford' : '')}" data-skin="${s.id}" aria-label="${s.name} cube skin">
+            <div class="sq-icon-area">
+              <div style="width:40px;height:40px;background:${s.fill};border:2.5px solid ${s.dark};box-shadow:inset 3px 3px 0 ${s.light};"></div>
+            </div>
+            <div class="sq-name">${s.name}</div>
+          </button>
+          <div class="sq-pips"><div class="sq-check${active ? ' filled' : ''}"></div></div>
+        </div>
+      `;
+    }
+
+    for (const r of ROPE_DEFS) {
+      const owned = save.outfits.ropes.includes(r.id);
+      const active = save.outfits.activeRope === r.id;
+      const canAfford = !owned && save.money >= r.cost;
+      const priceText = owned ? '' : `$${r.cost.toLocaleString()}`;
+      const priceClass = canAfford ? 'sq-price can-afford' : 'sq-price';
+      html += `
+        <div class="sq-slot">
+          <div class="${priceClass}">${priceText}</div>
+          <button type="button" class="sq-card${active ? ' selected' : (!owned && !canAfford ? ' cannot-afford' : '')}" data-rope="${r.id}" aria-label="${r.name} rope color">
+            <div class="sq-icon-area">
+              <svg width="46" height="42" viewBox="0 0 46 42">
+                <path d="M4 38 C16 32, 22 14, 42 6" fill="none" stroke="${r.color}" stroke-width="5" stroke-linecap="square"/>
+                <rect x="37" y="3" width="6" height="6" fill="#ffffff"/>
+              </svg>
+            </div>
+            <div class="sq-name">${r.name}</div>
+          </button>
+          <div class="sq-pips"><div class="sq-check${active ? ' filled' : ''}"></div></div>
+        </div>
+      `;
+    }
+
+    elOutfitGrid.innerHTML = html;
+    elOutfitGrid.querySelectorAll('[data-skin]').forEach((btn) => {
+      btn.addEventListener('click', () => selectOrBuySkin(btn.getAttribute('data-skin')));
+    });
+    elOutfitGrid.querySelectorAll('[data-rope]').forEach((btn) => {
+      btn.addEventListener('click', () => selectOrBuyRope(btn.getAttribute('data-rope')));
+    });
+  }
+
+  function selectOrBuySkin(id) {
+    const def = SKIN_DEFS.find(s => s.id === id);
+    if (!def) return;
+    if (save.outfits.skins.includes(id)) {
+      save.outfits.activeSkin = id;
+      elOutfitDesc.textContent = `Equipped ${def.name} cube skin!`;
+      AudioFX.click();
+    } else if (save.money >= def.cost) {
+      save.money -= def.cost;
+      save.outfits.skins.push(id);
+      save.outfits.activeSkin = id;
+      elOutfitDesc.textContent = `Unlocked & equipped ${def.name} cube!`;
+      AudioFX.buy();
+    } else {
+      elOutfitDesc.textContent = `Need $${def.cost.toLocaleString()} to unlock ${def.name} cube.`;
+      AudioFX.deny();
+      return;
+    }
+    persistSave();
+    renderOutfits();
+  }
+
+  function selectOrBuyRope(id) {
+    const def = ROPE_DEFS.find(r => r.id === id);
+    if (!def) return;
+    if (save.outfits.ropes.includes(id)) {
+      save.outfits.activeRope = id;
+      elOutfitDesc.textContent = `Equipped ${def.name} rope!`;
+      AudioFX.click();
+    } else if (save.money >= def.cost) {
+      save.money -= def.cost;
+      save.outfits.ropes.push(id);
+      save.outfits.activeRope = id;
+      elOutfitDesc.textContent = `Unlocked & equipped ${def.name} rope!`;
+      AudioFX.buy();
+    } else {
+      elOutfitDesc.textContent = `Need $${def.cost.toLocaleString()} to unlock ${def.name} rope.`;
+      AudioFX.deny();
+      return;
+    }
+    persistSave();
+    renderOutfits();
+  }
+
+  function openOutfits(from) {
+    returnOverlay = from;
+    hideAllOverlays();
+    elOutfitDesc.textContent = 'Pick your cube skin (top row) and grappling rope color (bottom row).';
+    renderOutfits();
+    elOutfit.classList.remove('hidden');
+    AudioFX.click();
+  }
+
+  // Settings sync
   function syncSettingsUI() {
-    elTogPixel.setAttribute('aria-checked', String(save.settings.pixelated));
-    elTogSfx.setAttribute('aria-checked', String(save.settings.sfx));
-    elTogShake.setAttribute('aria-checked', String(save.settings.shake));
+    elOptGfxFast.classList.toggle('active', save.settings.pixelated);
+    elOptGfxGood.classList.toggle('active', !save.settings.pixelated);
+    elOptSfxOff.classList.toggle('active', !save.settings.sfx);
+    elOptSfxOn.classList.toggle('active', save.settings.sfx);
+    elOptMusOff.classList.toggle('active', !save.settings.music);
+    elOptMusOn.classList.toggle('active', save.settings.music);
+    elOptShakeOff.classList.toggle('active', !save.settings.shake);
+    elOptShakeOn.classList.toggle('active', save.settings.shake);
+    elOptModOff.classList.toggle('active', !save.settings.evenWorse);
+    elOptModOn.classList.toggle('active', save.settings.evenWorse);
+    elOptModOn.classList.toggle('mod-hot', save.settings.evenWorse);
+
     canvas.classList.toggle('pixelated', save.settings.pixelated);
     updateMuteIcon();
+    updateTitleStats();
   }
 
   function openSettings(from) {
     returnOverlay = from;
     resetConfirmArmed = false;
-    elBtnResetSave.textContent = 'Reset Save';
+    elBtnResetSave.textContent = 'RESET SAVE';
     hideAllOverlays();
     syncSettingsUI();
     elSettings.classList.remove('hidden');
@@ -3298,6 +3953,7 @@
     hideAllOverlays();
     AudioFX.click();
     if (returnOverlay === 'gameover') {
+      elGoMoney.textContent = `$${save.money.toLocaleString()}`;
       elGameOver.classList.remove('hidden');
     } else if (returnOverlay === 'pause') {
       elPause.classList.remove('hidden');
@@ -3308,150 +3964,115 @@
   }
 
   // =========================================================================
-  // 11. EVENT LISTENERS (Mouse, Touch, Keyboard, UI)
+  // 11. INPUT & EVENT LISTENERS (Strictly Mouse Click / Screen Tap Only!)
   // =========================================================================
-  function onPointerDown(clientX, clientY) {
-    if (gameState !== STATE.PLAYING) return;
-    AudioFX.unlock();
-    pointerScreenX = clientX;
-    pointerScreenY = clientY;
-    hasPointer = true;
-    pointerDown = true;
-    tryGrapple(true, false);
+  function getSideFromClientX(clientX) {
+    return clientX < viewW * 0.5 ? -1 : 1;
   }
 
-  function onPointerMove(clientX, clientY) {
-    pointerScreenX = clientX;
-    pointerScreenY = clientY;
-    hasPointer = true;
+  function onPointerDown(clientX) {
+    if (gameState !== STATE.PLAYING) return;
+    AudioFX.unlock();
+    const side = getSideFromClientX(clientX);
+    hoverSide = side;
+    pointerDown = true;
+    tryGrapple(side, false);
+  }
+
+  function onPointerMove(clientX) {
+    hoverSide = getSideFromClientX(clientX);
   }
 
   function onPointerUp() {
     if (pointerDown) {
       pointerDown = false;
-      if (!spaceDown) releaseRope(false);
+      activeTouchId = null;
+      releaseRope(false);
     }
   }
 
   canvas.addEventListener('mousedown', (e) => {
     if (e.button !== 0) return;
-    onPointerDown(e.clientX, e.clientY);
+    onPointerDown(e.clientX);
   });
-  window.addEventListener('mousemove', (e) => onPointerMove(e.clientX, e.clientY));
-  window.addEventListener('mouseup', () => onPointerUp());
+  window.addEventListener('mousemove', (e) => onPointerMove(e.clientX));
+  window.addEventListener('mouseup', onPointerUp);
 
   canvas.addEventListener('touchstart', (e) => {
     if (gameState !== STATE.PLAYING) return;
     e.preventDefault();
     const t = e.changedTouches[0];
-    if (t) onPointerDown(t.clientX, t.clientY);
+    if (!t) return;
+    activeTouchId = t.identifier;
+    onPointerDown(t.clientX);
   }, { passive: false });
 
   window.addEventListener('touchmove', (e) => {
     if (gameState === STATE.PLAYING && pointerDown) {
       e.preventDefault();
-      const t = e.changedTouches[0];
-      if (t) onPointerMove(t.clientX, t.clientY);
+      for (let i = 0; i < e.changedTouches.length; i++) {
+        if (e.changedTouches[i].identifier === activeTouchId) {
+          onPointerMove(e.changedTouches[i].clientX);
+          break;
+        }
+      }
     }
   }, { passive: false });
 
-  window.addEventListener('touchend', () => onPointerUp());
-  window.addEventListener('touchcancel', () => onPointerUp());
-
-  window.addEventListener('keydown', (e) => {
-    const code = e.code;
-
-    if (code === 'Space') {
-      if (gameState === STATE.PLAYING) {
-        e.preventDefault();
-        if (!spaceDown) {
-          spaceDown = true;
-          AudioFX.unlock();
-          tryGrapple(false, false);
-        }
-      } else if (gameState === STATE.GAME_OVER) {
-        e.preventDefault();
-        startRun();
-      } else if (gameState === STATE.TITLE) {
-        e.preventDefault();
-        startRun();
-      }
-      return;
-    }
-
-    if (code === 'KeyR') {
-      if (gameState === STATE.PLAYING || gameState === STATE.GAME_OVER || gameState === STATE.PAUSED) {
-        e.preventDefault();
-        startRun();
-      }
-      return;
-    }
-
-    if (code === 'KeyM') {
-      save.settings.sfx = !save.settings.sfx;
-      persistSave();
-      syncSettingsUI();
-      if (save.settings.sfx) AudioFX.click();
-      return;
-    }
-
-    if (code === 'Escape' || code === 'KeyP') {
-      if (gameState === STATE.PLAYING) {
-        pauseRun();
-      } else if (gameState === STATE.PAUSED && elPause.classList.contains('hidden') === false) {
-        resumeRun();
-      } else if (!elShop.classList.contains('hidden') || !elSettings.classList.contains('hidden')) {
-        closeSubModal();
+  window.addEventListener('touchend', (e) => {
+    if (activeTouchId === null) { onPointerUp(); return; }
+    for (let i = 0; i < e.changedTouches.length; i++) {
+      if (e.changedTouches[i].identifier === activeTouchId) {
+        onPointerUp();
+        break;
       }
     }
   });
-
-  window.addEventListener('keyup', (e) => {
-    if (e.code === 'Space') {
-      spaceDown = false;
-      if (gameState === STATE.PLAYING && !pointerDown) {
-        releaseRope(false);
-      }
-    }
-  });
+  window.addEventListener('touchcancel', onPointerUp);
 
   window.addEventListener('blur', () => {
     if (gameState === STATE.PLAYING) {
       pointerDown = false;
-      spaceDown = false;
+      activeTouchId = null;
       releaseRope(false, true);
     }
   });
 
-  // UI Button Wiring
+  // UI Wiring
   document.getElementById('btnPlay').addEventListener('click', startRun);
   document.getElementById('btnOpenShopTitle').addEventListener('click', () => openShop('title'));
+  document.getElementById('btnOpenOutfitTitle').addEventListener('click', () => openOutfits('title'));
   document.getElementById('btnOpenSettingsTitle').addEventListener('click', () => openSettings('title'));
 
+  elBtnToggleModTitle.addEventListener('click', () => {
+    AudioFX.unlock();
+    save.settings.evenWorse = !save.settings.evenWorse;
+    persistSave();
+    syncSettingsUI();
+    AudioFX.syncMusic();
+    AudioFX.click();
+    showTitleToast(save.settings.evenWorse ? 'EVEN WORSE GAME ON! 2X SCORE & CHAOS!' : 'Back to regular Bad Game.');
+  });
+
+  document.getElementById('btnExitTitle').addEventListener('click', () => {
+    AudioFX.deny();
+    showTitleToast('No escape. Hit PLAY!');
+  });
+
   document.getElementById('btnShopBack').addEventListener('click', closeSubModal);
-  document.getElementById('btnShopPlay').addEventListener('click', startRun);
-
+  document.getElementById('btnOutfitBack').addEventListener('click', closeSubModal);
   document.getElementById('btnSettingsBack').addEventListener('click', closeSubModal);
-  document.getElementById('btnSettingsCloseX').addEventListener('click', closeSubModal);
 
-  elTogPixel.addEventListener('click', () => {
-    save.settings.pixelated = !save.settings.pixelated;
-    persistSave();
-    syncSettingsUI();
-    AudioFX.click();
-  });
-  elTogSfx.addEventListener('click', () => {
-    save.settings.sfx = !save.settings.sfx;
-    persistSave();
-    syncSettingsUI();
-    if (save.settings.sfx) AudioFX.click();
-  });
-  elTogShake.addEventListener('click', () => {
-    save.settings.shake = !save.settings.shake;
-    persistSave();
-    syncSettingsUI();
-    AudioFX.click();
-  });
+  elOptGfxFast.addEventListener('click', () => { save.settings.pixelated = true; persistSave(); syncSettingsUI(); AudioFX.click(); });
+  elOptGfxGood.addEventListener('click', () => { save.settings.pixelated = false; persistSave(); syncSettingsUI(); AudioFX.click(); });
+  elOptSfxOff.addEventListener('click', () => { save.settings.sfx = false; persistSave(); syncSettingsUI(); });
+  elOptSfxOn.addEventListener('click', () => { save.settings.sfx = true; persistSave(); syncSettingsUI(); AudioFX.unlock(); AudioFX.click(); });
+  elOptMusOff.addEventListener('click', () => { save.settings.music = false; persistSave(); syncSettingsUI(); AudioFX.syncMusic(); });
+  elOptMusOn.addEventListener('click', () => { save.settings.music = true; persistSave(); syncSettingsUI(); AudioFX.unlock(); AudioFX.click(); });
+  elOptShakeOff.addEventListener('click', () => { save.settings.shake = false; persistSave(); syncSettingsUI(); AudioFX.click(); });
+  elOptShakeOn.addEventListener('click', () => { save.settings.shake = true; persistSave(); syncSettingsUI(); AudioFX.click(); });
+  elOptModOff.addEventListener('click', () => { save.settings.evenWorse = false; persistSave(); syncSettingsUI(); AudioFX.syncMusic(); AudioFX.click(); });
+  elOptModOn.addEventListener('click', () => { save.settings.evenWorse = true; persistSave(); syncSettingsUI(); AudioFX.syncMusic(); AudioFX.click(); });
 
   document.getElementById('btnExportHtml').addEventListener('click', () => {
     const html = '<!doctype html>\n' + document.documentElement.outerHTML;
@@ -3471,19 +4092,19 @@
     if (!resetConfirmArmed) {
       resetConfirmArmed = true;
       resetConfirmTimer = 3.5;
-      elBtnResetSave.textContent = 'Confirm Reset';
+      elBtnResetSave.textContent = 'CONFIRM?';
       AudioFX.deny();
       return;
     }
     save = structuredClone(DEFAULT_SAVE);
     persistSave();
     resetConfirmArmed = false;
-    elBtnResetSave.textContent = 'Reset Done';
+    elBtnResetSave.textContent = 'RESET DONE';
     syncSettingsUI();
-    updateTitleStats();
+    AudioFX.syncMusic();
     AudioFX.hurt();
     setTimeout(() => {
-      if (!resetConfirmArmed) elBtnResetSave.textContent = 'Reset Save';
+      if (!resetConfirmArmed) elBtnResetSave.textContent = 'RESET SAVE';
     }, 1200);
   });
 
@@ -3507,24 +4128,32 @@
   document.getElementById('btnRetry').addEventListener('click', startRun);
   document.getElementById('btnGoShop').addEventListener('click', () => openShop('gameover'));
   document.getElementById('btnGoTitle').addEventListener('click', openTitle);
+  elBtnWatchAd.addEventListener('click', openWatchAd);
+  elBtnAdClaim.addEventListener('click', claimAdReward);
 
   // =========================================================================
-  // 12. MAIN RAF LOOP
+  // 12. MAIN RAF LOOP (clamped delta-time!)
   // =========================================================================
   let lastFrame = performance.now();
 
   function frame(now) {
     requestAnimationFrame(frame);
-    let dt = (now - lastFrame) / 1000;
+    const rawDt = (now - lastFrame) / 1000;
     lastFrame = now;
-    dt = Math.min(0.033, Math.max(0.001, dt));
+    const dt = Math.min(rawDt, 0.033);
+    if (dt <= 0) return;
 
     if (resetConfirmArmed) {
       resetConfirmTimer -= dt;
       if (resetConfirmTimer <= 0) {
         resetConfirmArmed = false;
-        elBtnResetSave.textContent = 'Reset Save';
+        elBtnResetSave.textContent = 'RESET SAVE';
       }
+    }
+
+    if (toastTimer > 0) {
+      toastTimer -= dt;
+      if (toastTimer <= 0) elTitleToast.classList.remove('show');
     }
 
     if (hitStopTimer > 0) {
@@ -3539,7 +4168,6 @@
       stepPhysics(dt, false);
       updateHud();
     } else if (gameState === STATE.GAME_OVER) {
-      // Let explosions & embers keep drifting gracefully behind the Game Over card
       timeElapsed += dt;
       if (shakeMag > 0) shakeMag = Math.max(0, shakeMag - dt * 36);
       for (let i = particles.length - 1; i >= 0; i--) {
@@ -3551,23 +4179,10 @@
         p.y += p.vy * dt;
         p.rot += p.vRot * dt;
       }
-      if (Math.random() < 0.35) {
-        particles.push({
-          x: cam.x + (Math.random() - 0.5) * viewW * 1.1,
-          y: lavaY + 6,
-          vx: (Math.random() - 0.5) * 40,
-          vy: -50 - Math.random() * 90,
-          size: 3 + Math.random() * 5,
-          rot: Math.random() * Math.PI,
-          vRot: (Math.random() - 0.5) * 4,
-          color: Math.random() < 0.5 ? '#ff7b00' : '#ffd000',
-          life: 0.7 + Math.random() * 0.7,
-          maxLife: 1.4,
-          gravity: -15
-        });
+      for (let i = 0; i < dustSpecks.length; i++) {
+        dustSpecks[i].x += dustSpecks[i].driftX * dt;
+        dustSpecks[i].y += dustSpecks[i].driftY * dt;
       }
-    } else if (gameState === STATE.PAUSED) {
-      // Freeze world when paused
     }
 
     render();
